@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 
 type Props = { domain: string, website_id: string }
 
-export function UmamiScript({domain, website_id}: Props) {
+export default function UmamiScript({domain, website_id}: Props) {
   useEffect(() => {
     const script = document.createElement('script')
     script.src = `https://umami.${domain}/metrics`

@@ -1,15 +1,17 @@
 import "./globals.css";
 import "./page.css";
 import { Montserrat_Underline } from 'next/font/google'
+import { redirect } from "next/navigation";
+
 import TabSelector from "./components/tabSelector"
 import Banners from "./components/banners"
 import Header from "./components/header";
 import ShoutBox from "./components/shoutBox";
 import Features from "./components/featuresDisplay"
-import { UmamiScript } from "./components/umamiScript";
+import UmamiScript from "./components/umamiScript";
 import Otoring from "./components/otoring";
 import Donates from "./components/donates";
-import { redirect } from "next/navigation";
+import Facts from "./components/facts";
 
 const montserratUnderline = Montserrat_Underline({
   subsets: ['latin'],
@@ -32,33 +34,35 @@ async function App() {
     backend: lastupdateJson?.lastUpdates?.backend ?? 0,
   }
 
- const apiBaseUrl = process.env.API_BASEURL ?? ""
+  const apiBaseUrl = process.env.API_BASEURL ?? ""
 
- return (
-  <body className={montserratUnderline.className}>
-   <Header/>
-   <div className="hero">
-    <div className="content">
-     <video src="/videos/spinning.mkv" autoPlay loop className="spinningvideo" />
-     <TabSelector lastUpdate={lastUpdateProps}
-      senkoReferral={process.env.SENKODIGITAL_REFERRAL ?? ""}
-      githubRepoUrl={process.env.GITHUB_REPO_URL ?? ""}
-      apiBaseUrl={apiBaseUrl}
-     />
-    </div>
-    <Otoring/>
-   </div>
+  return (
+    <body className={montserratUnderline.className}>
+      <Header/>
+      <div className="hero">
+        <div className="content">
+          <video src="/videos/spinning.mkv" autoPlay loop className="spinningvideo" />
+          <TabSelector lastUpdate={lastUpdateProps}
+            senkoReferral={process.env.SENKODIGITAL_REFERRAL ?? ""}
+            githubRepoUrl={process.env.GITHUB_REPO_URL ?? ""}
+            apiBaseUrl={apiBaseUrl}
+          />
+        </div>
+        <Otoring/>
+      </div>
 
-   <Features apiBaseUrl={apiBaseUrl} />
+      <Facts apiBaseUrl={apiBaseUrl} />
 
-   <Donates apiBaseUrl={apiBaseUrl} />
+      <Features apiBaseUrl={apiBaseUrl} />
 
-   <ShoutBox apiBaseUrl={apiBaseUrl} />
+      <Donates apiBaseUrl={apiBaseUrl} />
 
-   <Banners apiBaseUrl={apiBaseUrl} />
+      <ShoutBox apiBaseUrl={apiBaseUrl} />
 
-   <UmamiScript domain={process.env.DOMAIN ?? ''} website_id={process.env.UMAMI_WEBSITE_ID ?? ''} />
-  </body>
- );
+      <Banners apiBaseUrl={apiBaseUrl} />
+
+      <UmamiScript domain={process.env.DOMAIN ?? ''} website_id={process.env.UMAMI_WEBSITE_ID ?? ''} />
+    </body>
+  );
 }
 export default App;
