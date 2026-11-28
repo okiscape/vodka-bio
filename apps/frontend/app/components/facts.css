@@ -1,0 +1,14 @@
+.facts {
+    width: 50%;
+    .content {
+        font-family: "montserrat";
+        display: flex; flex-direction: row;
+        flex-wrap: wrap; justify-content: space-between;
+        .fact {
+            display: flex; gap: 5px;width:45%;
+            justify-content: space-between;
+            .key {font-weight: 900; text-wrap: nowrap;}
+            .value {opacity: 0.7; text-align: right;}
+        }
+    }
+}
