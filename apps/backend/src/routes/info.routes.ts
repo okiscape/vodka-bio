@@ -1,12 +1,18 @@
 import type { FastifyInstance } from 'fastify'
 import { query } from '../db/index.js'
 
+interface FactItem {
+  key: string
+  value?: string
+}
+
 interface AboutBody {
   title?: string
   aka?: string
   contactUrl?: string,
   description?: string[]
   links?: { href: string; name: string }[]
+  facts?: FactItem[]
 }
 
 const defaults = {
@@ -19,6 +25,7 @@ const defaults = {
   links: [
     { href: 'https://github.com/', name: 'not set yet' },
   ],
+  facts: [],
 }
 
 async function routes(fastify: FastifyInstance) {

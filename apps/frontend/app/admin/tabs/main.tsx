@@ -7,6 +7,11 @@ interface LinkItem {
   href: string
 }
 
+interface FactItem {
+  key: string
+  value?: string
+}
+
 export default function MainTab({ apiBaseUrl, headers, showStatus }: {
   apiBaseUrl: string
   headers: () => Record<string, string>
@@ -17,6 +22,7 @@ export default function MainTab({ apiBaseUrl, headers, showStatus }: {
   const [contactUrl, setContactUrl] = useState('')
   const [descriptionText, setDescriptionText] = useState('')
   const [links, setLinks] = useState<LinkItem[]>([])
+  const [facts, setFacts] = useState<FactItem[]>([])
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
@@ -29,6 +35,7 @@ export default function MainTab({ apiBaseUrl, headers, showStatus }: {
         setContactUrl(item.about.contactUrl)
         setDescriptionText((item.about.description || []).join('\n'))
         setLinks(item.about.links || [])
+        setFacts(item.about.facts || [])
         setLoaded(true)
       })
       .catch(() => showStatus(false, 'failed to load site info'))
@@ -48,6 +55,20 @@ export default function MainTab({ apiBaseUrl, headers, showStatus }: {
     setLinks(links.filter((_, idx) => idx !== i))
   }
 
+  function addFact() {
+    setFacts([...facts, { key: '', value: '' }])
+  }
+
+  function updateFact(i: number, field: 'key' | 'value', val: string) {
+    const next = [...facts]
+    next[i] = { ...next[i], [field]: val || undefined }
+    setFacts(next)
+  }
+
+  function removeFact(i: number) {
+    setFacts(facts.filter((_, idx) => idx !== i))
+  }
+
   async function handleSave() {
     try {
       const r = await fetch(`${apiBaseUrl}/info`, {
@@ -60,6 +81,12 @@ export default function MainTab({ apiBaseUrl, headers, showStatus }: {
                   contactUrl: contactUrl || undefined,
                   description: descriptionText.split('\n').filter(p => p.trim()),
                   links: links.filter(l => l.name && l.href),
+                  facts: facts
+                    .filter(f => f.key.trim())
+                    .map(f => ({
+                      key: f.key.trim(),
+                      ...(f.value?.trim() ? { value: f.value.trim() } : {}),
+                    })),
               }
         }),
       })
@@ -132,6 +159,33 @@ export default function MainTab({ apiBaseUrl, headers, showStatus }: {
         onChange={e => setContactUrl(e.target.value)}
         className="text-sm px-0 opacity-60"
       />
+
+      <div className="flex flex-col gap-3 pt-4 border-t border-white/10">
+        <div className="flex items-center justify-between">
+          <span className="text-xs opacity-40">facts (main page)</span>
+          <button onClick={addFact}
+            className="text-xs opacity-40 hover:opacity-100">+ add fact</button>
+        </div>
+        <span className="text-xs opacity-30">value supports HTML; leave empty for key-only lines</span>
+        {facts.map((fact, i) => (
+          <div key={i} className="link-row">
+            <input
+              placeholder="key"
+              value={fact.key}
+              onChange={e => updateFact(i, 'key', e.target.value)}
+              className="link-name px-0 py-1 text-sm min-w-0"
+            />
+            <input
+              placeholder="value (optional)"
+              value={fact.value ?? ''}
+              onChange={e => updateFact(i, 'value', e.target.value)}
+              className="link-url px-0 py-1 text-sm min-w-0 opacity-60"
+            />
+            <button onClick={() => removeFact(i)}
+              className="link-remove text-xs opacity-40 hover:opacity-100">x</button>
+          </div>
+        ))}
+      </div>
 
       <div className="flex gap-4 pt-2">
         <button onClick={handleSave}
