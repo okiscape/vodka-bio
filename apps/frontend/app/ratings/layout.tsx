@@ -1,5 +1,5 @@
 import Header from "../components/header";
-import { UmamiScript } from "../components/umamiScript";
+import UmamiScript from "../components/umamiScript";
 import "../globals.css";
 import "./list.css"
 

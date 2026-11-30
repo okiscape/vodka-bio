@@ -1,4 +1,4 @@
-import { UmamiScript } from "../components/umamiScript";
+import UmamiScript from "../components/umamiScript";
 import Header from "../components/header";
 import "../globals.css";
 import "./gallery.css";
