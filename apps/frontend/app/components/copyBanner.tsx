@@ -38,7 +38,7 @@ export default function CopyBanner({ url, name, alt, title }: Props) {
         </div>
       )}
       <img
-        className="userbanner oguribanner"
+        className="userbanner to-copy"
         src={url}
         alt={name}
         title={title}

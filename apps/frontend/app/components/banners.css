@@ -12,13 +12,13 @@
 .userbanner {
   transition: all 0.4s;
   max-width: 500px;
+
+  &.to-copy:hover {
+    transition: all 0.5s;
+  }
 }
 
 .userbanner:hover {
   transform: scale(1.1);
   box-shadow: 0 0 10px #000;
-}
-
-.userbanner.oguribanner:hover {
-  transition: all 0.5s;
 }
