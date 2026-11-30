@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { query } from '../db/index.js'
+import { bearerMatchesAdmin } from '../ext/auth.js'
 
 const SHOUT_COOLDOWN_MS = Number(process.env.SHOUT_COOLDOWN_MS) || 60_000
 
@@ -18,8 +19,7 @@ interface ShoutBody {
 }
 
 function isAdmin(request: FastifyRequest): boolean {
-  const auth = request.headers['authorization']
-  return !!(auth && auth === `Bearer ${process.env.ADMIN_TOKEN}`)
+  return bearerMatchesAdmin(request.headers['authorization'])
 }
 
 async function routes(fastify: FastifyInstance) {

@@ -4,6 +4,8 @@ import { readdir, unlink, stat, readFile, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { pipeline } from 'stream/promises'
 import { isSafeFilename, sendError, wrap } from '../ext/http.js'
+import { isAllowedImageMime } from '../ext/upload.js'
+import { isAllowedHttpUrl } from '../ext/urls.js'
 
 const BANNERS_DIR = process.env.BANNERS_DIR ?? '/app/store/banners'
 
@@ -66,6 +68,10 @@ async function routes(fastify: FastifyInstance) {
     const part = await request.file()
     if (!part) return sendError(reply, 400, 'No file')
 
+    if (!isAllowedImageMime(part.mimetype)) {
+      return sendError(reply, 400, 'Only JPEG, PNG, GIF, and WebP images are allowed')
+    }
+
     const safeName = part.filename.replace(/[^a-zA-Z0-9._-]/g, '_')
     if (!isSafeFilename(safeName)) {
       return sendError(reply, 400, 'Invalid filename')
@@ -90,6 +96,11 @@ async function routes(fastify: FastifyInstance) {
     const href = hrefField && !Array.isArray(hrefField) && hrefField.type === 'field'
       ? hrefField.value as string
       : undefined
+
+    if (href && !isAllowedHttpUrl(href)) {
+      await unlink(targetPath).catch(() => {})
+      return sendError(reply, 400, 'href must be an http(s) or mailto URL')
+    }
 
     if (href || caption) {
       const meta = await readMeta()
@@ -130,6 +141,9 @@ async function routes(fastify: FastifyInstance) {
       const { caption, href } = body
       if (caption !== undefined && typeof caption !== 'string') return sendError(reply, 400, 'caption must be a string')
       if (href !== undefined && typeof href !== 'string') return sendError(reply, 400, 'href must be a string')
+      if (href !== undefined && href !== '' && !isAllowedHttpUrl(href)) {
+        return sendError(reply, 400, 'href must be an http(s) or mailto URL')
+      }
 
       if (!existsSync(join(BANNERS_DIR, filename))) {
         return sendError(reply, 404, 'Not found')

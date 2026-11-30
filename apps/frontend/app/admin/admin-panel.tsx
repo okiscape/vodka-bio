@@ -21,10 +21,46 @@ export default function AdminPanel({ apiBaseUrl }: Props) {
   const [tokenInput, setTokenInput] = useState('')
   const [statusMsg, setStatusMsg] = useState<{ ok: boolean, text: string } | null>(null)
 
+  const [authChecking, setAuthChecking] = useState(true)
+
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved) setToken(saved)
-  }, [])
+    let cancelled = false
+    async function restoreSession() {
+      const saved = sessionStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(STORAGE_KEY)
+      if (saved) {
+        localStorage.removeItem(STORAGE_KEY)
+      }
+      if (!saved) {
+        if (!cancelled) setAuthChecking(false)
+        return
+      }
+      if (!apiBaseUrl) {
+        if (!cancelled) setAuthChecking(false)
+        return
+      }
+      try {
+        const r = await fetch(`${apiBaseUrl}/admin/check`, {
+          headers: { Authorization: `Bearer ${saved}` },
+        })
+        if (!cancelled) {
+          if (r.ok) {
+            sessionStorage.setItem(STORAGE_KEY, saved)
+            setToken(saved)
+          } else {
+            sessionStorage.removeItem(STORAGE_KEY)
+          }
+          setAuthChecking(false)
+        }
+      } catch {
+        if (!cancelled) {
+          sessionStorage.removeItem(STORAGE_KEY)
+          setAuthChecking(false)
+        }
+      }
+    }
+    restoreSession()
+    return () => { cancelled = true }
+  }, [apiBaseUrl])
 
   async function saveToken() {
     if (!tokenInput) return
@@ -33,7 +69,7 @@ export default function AdminPanel({ apiBaseUrl }: Props) {
         headers: { 'Authorization': `Bearer ${tokenInput}` },
       })
       if (!r.ok) throw new Error('Invalid token')
-      localStorage.setItem(STORAGE_KEY, tokenInput)
+      sessionStorage.setItem(STORAGE_KEY, tokenInput)
       setToken(tokenInput)
     } catch {
       setStatusMsg({ ok: false, text: 'invalid token or api unreachable' })
@@ -42,7 +78,7 @@ export default function AdminPanel({ apiBaseUrl }: Props) {
   }
 
   function clearToken() {
-    localStorage.removeItem(STORAGE_KEY)
+    sessionStorage.removeItem(STORAGE_KEY)
     setToken('')
     setTokenInput('')
   }
@@ -57,6 +93,10 @@ export default function AdminPanel({ apiBaseUrl }: Props) {
   function showStatus(ok: boolean, text: string) {
     setStatusMsg({ ok, text })
     setTimeout(() => setStatusMsg(null), 3000)
+  }
+
+  if (authChecking) {
+    return <p className="opacity-40 mt-5 text-center text-sm">checking session...</p>
   }
 
   if (!token) {

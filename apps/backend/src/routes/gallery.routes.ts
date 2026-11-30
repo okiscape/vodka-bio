@@ -4,6 +4,7 @@ import { readdir, unlink, stat, readFile, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { pipeline } from 'stream/promises'
 import { isSafeFilename, sendError, wrap } from '../ext/http.js'
+import { isAllowedImageMime } from '../ext/upload.js'
 
 const GALLERY_DIR = process.env.GALLERY_DIR ?? '/app/store/gallery'
 
@@ -85,6 +86,10 @@ async function routes(fastify: FastifyInstance) {
   fastify.post('/api/gallery', wrap(async (request, reply) => {
     const part = await request.file()
     if (!part) return sendError(reply, 400, 'No file')
+
+    if (!isAllowedImageMime(part.mimetype)) {
+      return sendError(reply, 400, 'Only JPEG, PNG, GIF, and WebP images are allowed')
+    }
 
     const rawName = part.filename.replace(/[^a-zA-Z0-9._-]/g, '_')
     const safeName = `${Date.now()}-${rawName}`

@@ -20,6 +20,7 @@ import projects from './routes/projects.routes.js'
 import donates from './routes/donates.routes.js'
 
 import { initDb } from './db/index.js'
+import { bearerMatchesAdmin } from './ext/auth.js'
 
 const server = fastify({ trustProxy: true })
 
@@ -49,9 +50,7 @@ server.addHook('preHandler', async (request, reply) => {
 
   if (request.method === 'POST' && request.url.split('?')[0] === '/api/shouts') return
 
-  const auth = request.headers['authorization']
-
-  if (!auth || auth !== `Bearer ${process.env.ADMIN_TOKEN}`) {
+  if (!bearerMatchesAdmin(request.headers['authorization'])) {
     return reply.status(401).send({ ok: false, message: 'Unauthorized' })
   }
 })
@@ -81,6 +80,10 @@ server.register(projects)
 server.register(donates)
 
 const start = async () => {
+  if (!process.env.ADMIN_TOKEN) {
+    console.warn('ADMIN_TOKEN is not set - all authenticated admin routes will reject requests')
+  }
+
   try {
     await initDb()
   } catch (err) {

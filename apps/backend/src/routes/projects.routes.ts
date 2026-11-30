@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { query } from '../db/index.js'
+import { validateOptionalUrl } from '../ext/urls.js'
 
 interface ProjectBody {
   title?: string
@@ -36,11 +37,18 @@ async function routes(fastify: FastifyInstance) {
       return reply.status(400).send({ ok: false, message: 'title is required' })
     }
 
+    let url: string | null = null
+    try {
+      url = validateOptionalUrl(body.url ?? null, 'url') as string | null
+    } catch (err) {
+      return reply.status(400).send({ ok: false, message: err instanceof Error ? err.message : 'Invalid url' })
+    }
+
     const result = await query(
       `INSERT INTO projects (title, description, url)
        VALUES ($1, $2, $3)
        RETURNING id, title, description, url, created_at, updated_at`,
-      [body.title, body.description ?? '', body.url ?? null]
+      [body.title, body.description ?? '', url]
     )
 
     return { ok: true, saved: result.rows[0] }
@@ -63,7 +71,14 @@ async function routes(fastify: FastifyInstance) {
       const cur = existing.rows[0]
       const title = body.title ?? cur.title
       const description = body.description !== undefined ? body.description : cur.description
-      const url = body.url !== undefined ? body.url : cur.url
+      let url = cur.url as string | null
+      if (body.url !== undefined) {
+        try {
+          url = validateOptionalUrl(body.url, 'url') as string | null
+        } catch (err) {
+          return reply.status(400).send({ ok: false, message: err instanceof Error ? err.message : 'Invalid url' })
+        }
+      }
 
       const result = await query(
         `UPDATE projects SET title = $1, description = $2, url = $3, updated_at = NOW()

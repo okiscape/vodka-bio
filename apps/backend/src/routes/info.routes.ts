@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { query } from '../db/index.js'
+import { isAllowedHttpUrl } from '../ext/urls.js'
 
 interface FactItem {
   key: string
@@ -37,6 +38,21 @@ async function routes(fastify: FastifyInstance) {
 
   fastify.patch('/api/info', async (request, reply) => {
     const body = request.body as { about?: AboutBody }
+    const about = body.about
+
+    if (about?.contactUrl !== undefined && about.contactUrl !== '') {
+      if (!isAllowedHttpUrl(about.contactUrl)) {
+        return reply.status(400).send({ ok: false, message: 'contactUrl must be an http(s) or mailto URL' })
+      }
+    }
+
+    if (about?.links) {
+      for (const link of about.links) {
+        if (!link.href || !isAllowedHttpUrl(link.href)) {
+          return reply.status(400).send({ ok: false, message: 'each link href must be an http(s) or mailto URL' })
+        }
+      }
+    }
 
     const existing = await query('SELECT about FROM site_info WHERE id = 1')
 

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { query } from '../db/index.js'
+import { validateOptionalUrl } from '../ext/urls.js'
 
 interface RatingBody {
   title?: string
@@ -39,11 +40,18 @@ async function routes(fastify: FastifyInstance) {
       return reply.status(400).send({ ok: false, message: 'title is required' })
     }
 
+    let banner: string | null = null
+    try {
+      banner = validateOptionalUrl(body.banner ?? null, 'banner') as string | null
+    } catch (err) {
+      return reply.status(400).send({ ok: false, message: err instanceof Error ? err.message : 'Invalid banner URL' })
+    }
+
     const result = await query(
       `INSERT INTO ratings (title, scores, banner, summary, description, tags)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id, title, scores, banner, summary, description, created_at, updated_at, tags`,
-      [body.title, JSON.stringify(body.scores ?? []), body.banner ?? null, body.summary ?? null, body.description ?? null, body.tags ?? null]
+      [body.title, JSON.stringify(body.scores ?? []), banner, body.summary ?? null, body.description ?? null, body.tags ?? null]
     )
 
     return { ok: true, saved: result.rows[0] }
@@ -66,7 +74,14 @@ async function routes(fastify: FastifyInstance) {
       const cur = existing.rows[0]
       const title = body.title ?? cur.title
       const scores = JSON.stringify(body.scores ?? cur.scores)
-      const banner = body.banner !== undefined ? body.banner : cur.banner
+      let banner = cur.banner as string | null
+      if (body.banner !== undefined) {
+        try {
+          banner = validateOptionalUrl(body.banner, 'banner') as string | null
+        } catch (err) {
+          return reply.status(400).send({ ok: false, message: err instanceof Error ? err.message : 'Invalid banner URL' })
+        }
+      }
       const summary = body.summary !== undefined ? body.summary : cur.summary
       const tags = body.tags !== undefined ? body.tags : cur.tags
       const description = body.description !== undefined ? body.description : cur.description

@@ -8,6 +8,7 @@ type Props = {
 }
 
 interface Project {
+    id: number
     title: string
     description: string
     url: string
@@ -19,6 +20,11 @@ export default function FeaturesDisplay({apiBaseUrl}: Props) {
     const [loading, setLoading] = useState(true)
 
     async function fetchProjects() {
+      if (!apiBaseUrl) {
+        console.error('API_BASEURL is not defined')
+        setLoading(false)
+        return
+      }
       try {
         setLoading(true)
         const [projectsRes, infoRes] = await Promise.all([
@@ -39,7 +45,7 @@ export default function FeaturesDisplay({apiBaseUrl}: Props) {
     }
     useEffect(() => {
         fetchProjects();
-    }, [])
+    }, [apiBaseUrl])
 
     return (
         <div className="featdisplay">
@@ -53,7 +59,7 @@ export default function FeaturesDisplay({apiBaseUrl}: Props) {
                         {loading && <p>trying to load projects...</p>}
                         {!loading && projects.map(
                             (project) =>
-                                <a href={project.url} key={projects.indexOf(project)}>
+                                <a href={project.url} key={project.id}>
                                     <div className="meta">
                                         <p>{project.title}</p>
                                         <p className="description">{project.description}</p>

@@ -41,3 +41,5 @@ store
 
 .DS_Store
 Thumbs.db
+
+.cursor

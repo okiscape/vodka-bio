@@ -105,14 +105,14 @@ export default function MainTab({ apiBaseUrl, headers, showStatus }: {
 
       <input
         placeholder="title"
-        defaultValue={title}
+        value={title}
         onChange={e => setTitle(e.target.value)}
         className="admin-h1 font-bold px-0"
       />
 
       <input
         placeholder="aka (text in parentheses)"
-        defaultValue={aka}
+        value={aka}
         onChange={e => setAka(e.target.value)}
         className="text-sm px-0 opacity-60"
       />
@@ -120,7 +120,7 @@ export default function MainTab({ apiBaseUrl, headers, showStatus }: {
       <div className="flex flex-col gap-2">
         <span className="text-xs opacity-40">description (one paragraph per line)</span>
         <textarea
-          defaultValue={descriptionText}
+          value={descriptionText}
           onChange={e => setDescriptionText(e.target.value)}
           className="min-h-32 font-mono text-sm px-0"
           rows={8}
@@ -155,7 +155,7 @@ export default function MainTab({ apiBaseUrl, headers, showStatus }: {
 
       <input
         placeholder="contact url"
-        defaultValue={contactUrl}
+        value={contactUrl}
         onChange={e => setContactUrl(e.target.value)}
         className="text-sm px-0 opacity-60"
       />
