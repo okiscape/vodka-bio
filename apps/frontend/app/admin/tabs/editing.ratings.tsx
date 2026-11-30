@@ -82,7 +82,7 @@ export default function RatingsForm({ editId, initial, onSave, onCancel }: {
       <p className="text-xl">{editId ? 'edit rating' : 'new rating'}</p>
 
       <div className="rating-editor">
-        <div className="flex flex-col min-w-0">
+        <div className="flex flex-col min-w-80">
           {banner && (
             <img src={banner} className="w-full h-48 object-cover" />
           )}
