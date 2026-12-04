@@ -1,0 +1,59 @@
+.redirects {
+    display: flex;
+    flex-direction: column;
+    width: 50%;
+    align-items: center;
+
+    > .links {
+        display: flex; justify-content: center;
+        gap: 20px;
+        > a {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            border-style: solid;
+            border-color: #fff;
+            border-width: 1px;
+            height: 80px;
+            width: 250px;
+            display: flex;
+            padding: 5px;
+            flex-direction: column;
+            justify-content: space-between;
+
+            @media (max-width:600px) {
+                width: 48%;
+                height: auto;
+                padding: 10px;
+            }
+
+            &::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: #fff;
+                clip-path: polygon(0 0, 0 0, 0 0);
+                transition: clip-path 0.4s ease;
+                z-index: 0;
+            }
+
+            > * {
+                position: relative;
+                z-index: 1;
+                mix-blend-mode: difference;
+            }
+
+            &:hover, &:focus {
+                &::before {
+                    clip-path: polygon(0 0, 500px 0, 0 500px);
+                }
+            }
+            > .meta {
+                display: flex; flex-direction: column;
+                > .description {
+                    font-size: 0.9rem; opacity: 0.5;
+                }
+            }
+        }
+    }
+}

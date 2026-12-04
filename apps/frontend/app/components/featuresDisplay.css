@@ -42,6 +42,9 @@
                     justify-content: center;
                 }
                 > a {
+                    position: relative;
+                    overflow: hidden;
+                    isolation: isolate;
                     border-style: solid;
                     border-color: #fff;
                     border-width: 1px;
@@ -58,8 +61,26 @@
                         padding: 10px;
                     }
 
+                    &::before {
+                        content: "";
+                        position: absolute;
+                        inset: 0;
+                        background: #fff;
+                        clip-path: polygon(0 0, 0 0, 0 0);
+                        transition: clip-path 0.8s ease;
+                        z-index: 0;
+                    }
+
+                    > * {
+                        position: relative;
+                        z-index: 1;
+                        mix-blend-mode: difference;
+                    }
+
                     &:hover, &:focus {
-                        background-color: #fff; color: #000;
+                        &::before {
+                            clip-path: polygon(0 0, 450px 0, 0 450px);
+                        }
                     }
                     > .meta {
                         display: flex; flex-direction: column;

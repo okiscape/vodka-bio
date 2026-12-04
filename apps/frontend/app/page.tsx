@@ -12,6 +12,7 @@ import UmamiScript from "./components/umamiScript";
 import Otoring from "./components/otoring";
 import Donates from "./components/donates";
 import Facts from "./components/facts";
+import Redirects from "./components/redirects";
 
 const montserratUnderline = Montserrat_Underline({
   subsets: ['latin'],
@@ -50,6 +51,8 @@ async function App() {
         </div>
         <Otoring/>
       </div>
+
+      <Redirects/>
 
       <Facts apiBaseUrl={apiBaseUrl} />
 

@@ -1,0 +1,20 @@
+import "./redirects.css"
+
+// fancy redirect buttons to site features
+export default function Redirects() {
+  return (
+    <div className="redirects">
+      <h1>some other features available here!</h1>
+      <div className="links">
+        <a href="/gallery">
+          <p>gallery</p>
+          <p>my shitposts</p>
+        </a>
+        <a href="/ratings">
+          <p>ratings</p>
+          <p>my opinions articles</p>
+        </a>
+      </div>
+    </div>
+  )
+}
