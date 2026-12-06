@@ -6,11 +6,11 @@ export default function Redirects() {
     <div className="redirects">
       <h1>some other features available here!</h1>
       <div className="links">
-        <a href="/gallery">
+        <a className="hover-fill" href="/gallery">
           <p>gallery</p>
           <p>my shitposts</p>
         </a>
-        <a href="/ratings">
+        <a className="hover-fill" href="/ratings">
           <p>ratings</p>
           <p>my opinions articles</p>
         </a>

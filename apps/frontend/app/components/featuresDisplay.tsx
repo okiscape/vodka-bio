@@ -59,7 +59,7 @@ export default function FeaturesDisplay({apiBaseUrl}: Props) {
                         {loading && <p>trying to load projects...</p>}
                         {!loading && projects.map(
                             (project) =>
-                                <a href={project.url} key={project.id}>
+                                <a className="hover-fill" href={project.url} key={project.id}>
                                     <div className="meta">
                                         <p>{project.title}</p>
                                         <p className="description">{project.description}</p>
