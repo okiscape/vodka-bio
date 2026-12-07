@@ -1,6 +1,7 @@
 import "./globals.css";
 import "./page.css";
 import { Montserrat_Underline } from 'next/font/google'
+
 import { redirect } from "next/navigation";
 
 import TabSelector from "./components/tabSelector"
@@ -21,6 +22,7 @@ const montserratUnderline = Montserrat_Underline({
 export const dynamic = 'force-dynamic'
 
 async function App() {
+
   let lastupdateJson: { ok: boolean, lastUpdates: { frontend: number, backend: number } } | null = null
   try {
     const _lastupdateFetch = await fetch(`${process.env.API_BASEURL}/last_update`, {

@@ -16,11 +16,6 @@ type Props = {
   apiBaseUrl: string
 }
 
-const montserrat = Montserrat({
-  weight: '400',
-  subsets: ['latin'],
-})
-
 export default function ShoutBox({ apiBaseUrl }: Props) {
     const [modelname, setModelname] = useState('')
     const [details, setDetails] = useState('')

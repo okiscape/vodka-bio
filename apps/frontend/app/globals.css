@@ -43,6 +43,7 @@ h1 {
   flex-direction: column; justify-content: space-between;
 
   border: 1px solid #222;
+  background-color: #010101;
   color: inherit;
   transition:
     background-color 0.6s ease,
