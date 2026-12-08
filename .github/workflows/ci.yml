@@ -51,7 +51,7 @@ jobs:
                 - 'package.json'
                 - 'pnpm-lock.yaml'
             dockerfile: apps/backend/Dockerfile
-            context: .
+            context: apps/backend
             image_tag: vodka-bio-backend:ci
             push: false
 

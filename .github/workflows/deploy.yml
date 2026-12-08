@@ -49,7 +49,7 @@ jobs:
                 - 'package.json'
                 - 'pnpm-lock.yaml'
             dockerfile: apps/backend/Dockerfile
-            context: .
+            context: apps/backend
             image_tag: ghcr.io/okiscape/vodka-bio-backend:latest
             push: true
 
