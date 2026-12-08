@@ -30,10 +30,11 @@ jobs:
         with:
             service_name: frontend
             filter_paths: |
-                - 'apps/frontend/**'
-                - 'turbo.json'
-                - 'package.json'
-                - 'pnpm-lock.yaml'
+                src:
+                    - 'apps/frontend/**'
+                    - 'turbo.json'
+                    - 'package.json'
+                    - 'pnpm-lock.yaml'
             dockerfile: apps/frontend/Dockerfile
             context: .
             image_tag: vodka-bio-frontend:ci
@@ -46,10 +47,11 @@ jobs:
         with:
             service_name: backend
             filter_paths: |
-                - 'apps/backend/**'
-                - 'turbo.json'
-                - 'package.json'
-                - 'pnpm-lock.yaml'
+                src:
+                    - 'apps/backend/**'
+                    - 'turbo.json'
+                    - 'package.json'
+                    - 'pnpm-lock.yaml'
             dockerfile: apps/backend/Dockerfile
             context: apps/backend
             image_tag: vodka-bio-backend:ci
