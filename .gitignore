@@ -43,3 +43,9 @@ store
 Thumbs.db
 
 .cursor
+
+apps/backend/dist/
+apps/backend/server
+apps/backend/*.exe
+apps/backend/*.test
+apps/backend/vendor/
