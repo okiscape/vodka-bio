@@ -16,13 +16,21 @@ import (
 	"okiscape/go-api/internal/httputil"
 )
 
-type shoutRow struct {
+type shoutPublic struct {
 	ID        int       `json:"id"`
 	ModelName string    `json:"model_name"`
 	Details   string    `json:"details"`
 	Content   string    `json:"content"`
 	CreatedAt time.Time `json:"created_at"`
-	Approved  *bool     `json:"approved,omitempty"`
+}
+
+type shoutAdmin struct {
+	ID        int       `json:"id"`
+	ModelName string    `json:"model_name"`
+	Details   string    `json:"details"`
+	Content   string    `json:"content"`
+	CreatedAt time.Time `json:"created_at"`
+	Approved  bool      `json:"approved"`
 }
 
 var (
@@ -48,55 +56,66 @@ func ShoutsList(cfg config.Config) http.HandlerFunc {
 		var total int
 		if admin {
 			if err := db.Pool.QueryRow(r.Context(), `SELECT COUNT(*) FROM shouts`).Scan(&total); err != nil {
-				httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+				httputil.Internal(w, err)
 				return
 			}
 		} else {
 			if err := db.Pool.QueryRow(r.Context(), `SELECT COUNT(*) FROM shouts WHERE approved = true`).Scan(&total); err != nil {
-				httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+				httputil.Internal(w, err)
 				return
 			}
 		}
 
-		var rows pgx.Rows
-		var err error
+		totalPages := int(math.Ceil(float64(total) / float64(limitNum)))
+		pagination := map[string]any{
+			"page":       pageNum,
+			"limit":      limitNum,
+			"total":      total,
+			"totalPages": totalPages,
+		}
+
 		if admin {
-			rows, err = db.Query(r.Context(),
+			rows, err := db.Query(r.Context(),
 				`SELECT id, model_name, details, content, created_at, approved
 				 FROM shouts ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
 				limitNum, offset)
-		} else {
-			rows, err = db.Query(r.Context(),
-				`SELECT id, model_name, details, content, created_at
-				 FROM shouts WHERE approved = true ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
-				limitNum, offset)
+			if err != nil {
+				httputil.Internal(w, err)
+				return
+			}
+			defer rows.Close()
+
+			items, err := pgx.CollectRows(rows, pgx.RowToStructByName[shoutAdmin])
+			if err != nil {
+				httputil.Internal(w, err)
+				return
+			}
+			if items == nil {
+				items = []shoutAdmin{}
+			}
+			httputil.OK(w, map[string]any{"ok": true, "items": items, "pagination": pagination})
+			return
 		}
+
+		rows, err := db.Query(r.Context(),
+			`SELECT id, model_name, details, content, created_at
+			 FROM shouts WHERE approved = true ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+			limitNum, offset)
 		if err != nil {
-			httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+			httputil.Internal(w, err)
 			return
 		}
 		defer rows.Close()
 
-		items, err := pgx.CollectRows(rows, pgx.RowToStructByName[shoutRow])
+		items, err := pgx.CollectRows(rows, pgx.RowToStructByName[shoutPublic])
 		if err != nil {
-			httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+			httputil.Internal(w, err)
 			return
 		}
 		if items == nil {
-			items = []shoutRow{}
+			items = []shoutPublic{}
 		}
-
-		totalPages := int(math.Ceil(float64(total) / float64(limitNum)))
-		httputil.OK(w, map[string]any{
-			"ok":    true,
-			"items": items,
-			"pagination": map[string]any{
-				"page":       pageNum,
-				"limit":      limitNum,
-				"total":      total,
-				"totalPages": totalPages,
-			},
-		})
+		httputil.OK(w, map[string]any{"ok": true, "items": items, "pagination": pagination})
 	}
 }
 
@@ -146,12 +165,12 @@ func ShoutsCreate(cfg config.Config) http.HandlerFunc {
 			 RETURNING id, model_name, details, content, created_at`,
 			body.ModelName, body.Details, strings.TrimSpace(body.Content), ip)
 		if err != nil {
-			httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+			httputil.Internal(w, err)
 			return
 		}
-		saved, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[shoutRow])
+		saved, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[shoutPublic])
 		if err != nil {
-			httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+			httputil.Internal(w, err)
 			return
 		}
 		httputil.OK(w, map[string]any{"ok": true, "saved": saved})
@@ -166,7 +185,7 @@ func ShoutsApprove(w http.ResponseWriter, r *http.Request) {
 	rows, err := db.Query(r.Context(),
 		`UPDATE shouts SET approved = true WHERE id = $1 RETURNING id, approved`, id)
 	if err != nil {
-		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		httputil.Internal(w, err)
 		return
 	}
 	type row struct {
@@ -175,7 +194,11 @@ func ShoutsApprove(w http.ResponseWriter, r *http.Request) {
 	}
 	saved, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[row])
 	if err != nil {
-		httputil.Error(w, http.StatusNotFound, "Not found")
+		if err == pgx.ErrNoRows {
+			httputil.Error(w, http.StatusNotFound, "Not found")
+			return
+		}
+		httputil.Internal(w, err)
 		return
 	}
 	httputil.OK(w, map[string]any{"ok": true, "saved": saved})
@@ -199,7 +222,7 @@ func ShoutsDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := rows.Scan(&deleted); err != nil {
-		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		httputil.Internal(w, err)
 		return
 	}
 	httputil.OK(w, map[string]any{"ok": true, "message": "Shout " + strconv.Itoa(deleted) + " deleted"})
