@@ -188,9 +188,11 @@ func ShoutsDelete(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	rows, err := db.Query(r.Context(), `DELETE FROM shouts WHERE id = $1 RETURNING id`, id)
 	if err != nil {
-		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		httputil.Internal(w, err)
 		return
 	}
+	defer rows.Close()
+
 	var deleted int
 	if !rows.Next() {
 		httputil.Error(w, http.StatusNotFound, "Not found")

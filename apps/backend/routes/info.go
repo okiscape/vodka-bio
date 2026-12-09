@@ -26,13 +26,15 @@ func InfoGet(w http.ResponseWriter, r *http.Request) {
 	}
 	rows, err := db.Query(r.Context(), `SELECT about FROM site_info WHERE id = 1`)
 	if err != nil {
-		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		httputil.Internal(w, err)
 		return
 	}
+	defer rows.Close()
+
 	var about json.RawMessage
 	if rows.Next() {
 		if err := rows.Scan(&about); err != nil {
-			httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+			httputil.Internal(w, err)
 			return
 		}
 	} else {
@@ -78,16 +80,18 @@ func InfoPatch(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := db.Query(r.Context(), `SELECT about FROM site_info WHERE id = 1`)
 	if err != nil {
-		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		httputil.Internal(w, err)
 		return
 	}
+	defer rows.Close()
+
 	var cur map[string]any
 	existed := false
 	if rows.Next() {
 		existed = true
 		var raw json.RawMessage
 		if err := rows.Scan(&raw); err != nil {
-			httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+			httputil.Internal(w, err)
 			return
 		}
 		_ = json.Unmarshal(raw, &cur)
@@ -107,12 +111,12 @@ func InfoPatch(w http.ResponseWriter, r *http.Request) {
 			mergedJSON)
 	}
 	if err != nil {
-		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		httputil.Internal(w, err)
 		return
 	}
 	saved, err := pgx.CollectOneRow(rows, pgx.RowTo[*json.RawMessage])
 	if err != nil {
-		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		httputil.Internal(w, err)
 		return
 	}
 	httputil.OK(w, map[string]any{"ok": true, "saved": map[string]any{"about": *saved}})

@@ -1,8 +1,17 @@
 export const dynamic = 'force-dynamic'
 
 export default async function App() {
- const _shitpostsFetch = await fetch(`${process.env.API_BASEURL}/gallery`)
- const galleryFetch = await _shitpostsFetch.json() as {items:{source: string, caption: string, display?: boolean}[]}
+ const apiBase = process.env.API_BASEURL ?? ""
+ let galleryFetch: { items: { source: string, caption: string, display?: boolean }[] } | null = null
+ try {
+  const _shitpostsFetch = await fetch(`${apiBase}/gallery`, { cache: "no-store" })
+  if (_shitpostsFetch.ok) {
+   galleryFetch = await _shitpostsFetch.json()
+  }
+ } catch { /* show empty gallery */ }
+ if (!galleryFetch?.items) {
+  galleryFetch = { items: [] }
+ }
 
  return (
   <div className="flex flex-col items-center">
@@ -11,7 +20,7 @@ export default async function App() {
     {galleryFetch && <div className="shitpostgallery content">
      {galleryFetch.items.map((item, i) => (
       <div key={i} className="gallery-item">
-       <img src={`${process.env.API_BASEURL}${item.source}`} title={item.caption} alt="" />
+       <img src={`${apiBase}${item.source}`} title={item.caption} alt="" />
       </div>
      ))}
      </div>

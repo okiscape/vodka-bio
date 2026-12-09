@@ -2,6 +2,7 @@ package httputil
 
 import (
 	"encoding/json"
+	"log"
 	"net"
 	"net/http"
 	"strings"
@@ -15,6 +16,13 @@ func JSON(w http.ResponseWriter, status int, v any) {
 
 func Error(w http.ResponseWriter, status int, message string) {
 	JSON(w, status, map[string]any{"ok": false, "message": message})
+}
+
+func Internal(w http.ResponseWriter, err error) {
+	if err != nil {
+		log.Printf("internal error: %v", err)
+	}
+	Error(w, http.StatusInternalServerError, "Internal server error")
 }
 
 func OK(w http.ResponseWriter, v any) {

@@ -191,9 +191,11 @@ func RatingsDelete(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	rows, err := db.Query(r.Context(), `DELETE FROM ratings WHERE id = $1 RETURNING id`, id)
 	if err != nil {
-		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		httputil.Internal(w, err)
 		return
 	}
+	defer rows.Close()
+
 	var deletedID int
 	if !rows.Next() {
 		httputil.Error(w, http.StatusNotFound, "Not found")

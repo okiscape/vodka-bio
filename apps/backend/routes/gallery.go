@@ -33,7 +33,7 @@ func GalleryList(cfg config.Config) http.HandlerFunc {
 
 		entries, err := os.ReadDir(dir)
 		if err != nil {
-			httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+			httputil.Internal(w, err)
 			return
 		}
 

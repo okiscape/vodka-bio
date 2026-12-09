@@ -28,7 +28,13 @@ async function App() {
     const _lastupdateFetch = await fetch(`${process.env.API_BASEURL}/last_update`, {
       cache: "no-store",
     })
+    if (!_lastupdateFetch.ok) {
+      return redirect("/unavailable")
+    }
     lastupdateJson = await _lastupdateFetch.json() as { ok: boolean, lastUpdates: { frontend: number, backend: number } }
+    if (!lastupdateJson?.ok) {
+      return redirect("/unavailable")
+    }
   } catch {
     return redirect("/unavailable")
   }
