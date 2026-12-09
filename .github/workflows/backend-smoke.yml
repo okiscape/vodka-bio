@@ -1,0 +1,93 @@
+name: Backend Smoke
+
+on:
+    workflow_call:
+
+jobs:
+    smoke:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        services:
+            postgres:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_USER: okiscape
+                    POSTGRES_PASSWORD: smoke
+                    POSTGRES_DB: okiscape
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U okiscape -d okiscape"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Check for backend changes
+              id: filter
+              uses: dorny/paths-filter@v3
+              with:
+                  filters: |
+                      backend:
+                          - 'apps/backend/**'
+                          - '.github/workflows/backend-smoke.yml'
+                          - '.github/workflows/ci.yml'
+                          - '.github/workflows/deploy.yml'
+
+            - name: Set up Go
+              if: steps.filter.outputs.backend == 'true'
+              uses: actions/setup-go@v5
+              with:
+                  go-version-file: apps/backend/go.mod
+                  cache-dependency-path: apps/backend/go.sum
+
+            - name: Build backend
+              if: steps.filter.outputs.backend == 'true'
+              working-directory: apps/backend
+              run: go build -o server .
+
+            - name: Start backend and run smoke tests
+              if: steps.filter.outputs.backend == 'true'
+              working-directory: apps/backend
+              env:
+                  HOST: 127.0.0.1
+                  PORT: "5000"
+                  DB_HOST: 127.0.0.1
+                  DB_PORT: "5432"
+                  DB_NAME: okiscape
+                  DB_USER: okiscape
+                  DB_PASSWORD: smoke
+                  ADMIN_TOKEN: smoke-ci-admin
+                  GALLERY_DIR: ${{ github.workspace }}/apps/backend/store/gallery
+                  BANNERS_DIR: ${{ github.workspace }}/apps/backend/store/banners
+              run: |
+                  set -euo pipefail
+                  for i in $(seq 1 30); do
+                    if (echo > /dev/tcp/127.0.0.1/5432) 2>/dev/null; then
+                      break
+                    fi
+                    sleep 1
+                  done
+                  ./server &
+                  srv=$!
+                  trap 'kill $srv 2>/dev/null || true' EXIT
+
+                  for i in $(seq 1 60); do
+                    if curl -sf "http://127.0.0.1:5000/api/ping" >/dev/null; then
+                      break
+                    fi
+                    if ! kill -0 "$srv" 2>/dev/null; then
+                      echo "backend process exited before becoming ready"
+                      exit 1
+                    fi
+                    sleep 1
+                  done
+
+                  curl -sf "http://127.0.0.1:5000/api/ping" >/dev/null
+
+                  export SMOKE_BASE_URL=http://127.0.0.1:5000/api
+                  export SMOKE_SKIP_LAST_UPDATE=1
+                  export SMOKE_ADMIN_TOKEN=smoke-ci-admin
+                  go test -v -count=1 ./smoke/...

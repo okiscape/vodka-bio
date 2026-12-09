@@ -15,6 +15,9 @@ env:
     IMAGE_BASE: ghcr.io/okiscape/vodka-bio
 
 jobs:
+    smoke-backend:
+        uses: ./.github/workflows/backend-smoke.yml
+
     build-frontend:
         uses: ./.github/workflows/build.service.yml
         permissions:
@@ -34,6 +37,7 @@ jobs:
             push: true
 
     build-backend:
+        needs: smoke-backend
         uses: ./.github/workflows/build.service.yml
         permissions:
             contents: read
