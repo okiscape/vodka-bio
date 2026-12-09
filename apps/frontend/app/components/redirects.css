@@ -6,7 +6,7 @@
 
     > .links {
         display: flex; justify-content: center;
-        gap: 20px;
+        gap: 10px;
         > a {
             height: 80px;
             width: 250px;

@@ -9,7 +9,11 @@ export default async function App() {
    <p className="mt-30 mb-5 text-4xl">my shitpost gallery!</p>
    <p className="mb-10 text-lg content-center">here i "post" any pictures that i find funny asf or decided to place here</p>
     {galleryFetch && <div className="shitpostgallery content">
-     {galleryFetch.items.map((item, i) => (<img key={i} src={`${process.env.API_BASEURL}${item.source}`} title={item.caption}/>))}
+     {galleryFetch.items.map((item, i) => (
+      <div key={i} className="gallery-item">
+       <img src={`${process.env.API_BASEURL}${item.source}`} title={item.caption} alt="" />
+      </div>
+     ))}
      </div>
     }
    </div>

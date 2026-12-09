@@ -1,0 +1,130 @@
+package db
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"okiscape/go-api/internal/config"
+)
+
+var Pool *pgxpool.Pool
+
+func Connect(ctx context.Context, cfg config.Config) error {
+	connStr := fmt.Sprintf(
+		"host=%s port=%d dbname=%s user=%s password=%s sslmode=%s",
+		cfg.DBHost, cfg.DBPort, cfg.DBName, cfg.DBUser, cfg.DBPassword, cfg.DBSSLMode,
+	)
+	pool, err := pgxpool.New(ctx, connStr)
+	if err != nil {
+		return err
+	}
+	if err := pool.Ping(ctx); err != nil {
+		pool.Close()
+		return err
+	}
+	Pool = pool
+	return nil
+}
+
+func Init(ctx context.Context) error {
+	if Pool == nil {
+		return fmt.Errorf("database not connected")
+	}
+	client, err := Pool.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer client.Release()
+
+	stmts := []string{
+		`CREATE TABLE IF NOT EXISTS ratings (
+			id SERIAL PRIMARY KEY,
+			title TEXT NOT NULL,
+			scores JSONB NOT NULL DEFAULT '[]'::jsonb,
+			banner TEXT,
+			summary TEXT,
+			description TEXT,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+		`ALTER TABLE ratings ADD COLUMN IF NOT EXISTS summary TEXT`,
+		`ALTER TABLE ratings ADD COLUMN IF NOT EXISTS tags TEXT[]`,
+		`CREATE TABLE IF NOT EXISTS site_info (
+			id INTEGER PRIMARY KEY DEFAULT 1,
+			about JSONB NOT NULL DEFAULT '{}'::jsonb,
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			CONSTRAINT single_row CHECK (id = 1)
+		)`,
+		`ALTER TABLE site_info ADD COLUMN IF NOT EXISTS about JSONB`,
+		`ALTER TABLE site_info ADD COLUMN IF NOT EXISTS about_me_title TEXT`,
+		`ALTER TABLE site_info ADD COLUMN IF NOT EXISTS about_me_aka TEXT`,
+		`ALTER TABLE site_info ADD COLUMN IF NOT EXISTS about_me_description JSONB`,
+		`ALTER TABLE site_info ADD COLUMN IF NOT EXISTS about_me_links JSONB`,
+		`ALTER TABLE site_info ADD COLUMN IF NOT EXISTS about_me_contact JSONB`,
+		`UPDATE site_info SET about = jsonb_build_object(
+			'title', COALESCE(about_me_title, 'no-data'),
+			'aka', COALESCE(about_me_aka, 'no-data'),
+			'description', COALESCE(about_me_description, '["no-data"]'::jsonb),
+			'links', COALESCE(about_me_links, '[{"href":"https://google.com/","name":"no-links-yet"}]'::jsonb)
+		)
+		WHERE id = 1 AND (about IS NULL OR about = '{}'::jsonb)`,
+		`INSERT INTO site_info (id, about)
+		VALUES (1, jsonb_build_object(
+			'title', 'no-data',
+			'aka', 'no-data',
+			'description', '["no-data"]'::jsonb,
+			'links', '[{"href":"https://google.com/","name":"no-links-yet"}]'::jsonb
+		))
+		ON CONFLICT (id) DO NOTHING`,
+		`CREATE TABLE IF NOT EXISTS shouts (
+			id SERIAL PRIMARY KEY,
+			model_name TEXT NOT NULL DEFAULT '',
+			details TEXT NOT NULL DEFAULT '',
+			content TEXT NOT NULL,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+		`ALTER TABLE shouts ADD COLUMN IF NOT EXISTS approved BOOLEAN NOT NULL DEFAULT false`,
+		`ALTER TABLE shouts ADD COLUMN IF NOT EXISTS ip_address TEXT NOT NULL DEFAULT ''`,
+		`CREATE TABLE IF NOT EXISTS projects (
+			id SERIAL PRIMARY KEY,
+			title TEXT NOT NULL,
+			description TEXT NOT NULL DEFAULT '',
+			url TEXT,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+		`CREATE TABLE IF NOT EXISTS donate_methods (
+			id SERIAL PRIMARY KEY,
+			group_name TEXT NOT NULL,
+			method_name TEXT NOT NULL,
+			content TEXT NOT NULL,
+			qrtip TEXT NOT NULL DEFAULT '',
+			description TEXT NOT NULL DEFAULT '',
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+	}
+	for _, stmt := range stmts {
+		if _, err := client.Exec(ctx, stmt); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func Available() bool {
+	return Pool != nil
+}
+
+func Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error) {
+	if Pool == nil {
+		return nil, fmt.Errorf("database unavailable")
+	}
+	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	return Pool.Query(cctx, sql, args...)
+}
