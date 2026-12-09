@@ -36,7 +36,11 @@ type Config struct {
 func Load() Config {
 	port, _ := strconv.Atoi(envOr("PORT", "5000"))
 	dbPort, _ := strconv.Atoi(envOr("DB_PORT", "5432"))
-	shoutCooldown, _ := strconv.ParseInt(envOr("SHOUT_COOLDOWN_MS", "60000"), 10, 64)
+	shoutCooldownMS := os.Getenv("SHOUT_COOLDOWN_MS")
+	if shoutCooldownMS == "" {
+		shoutCooldownMS = os.Getenv("SHOUTS_COOLDOWN_MS")
+	}
+	shoutCooldown, _ := strconv.ParseInt(envOrValue(shoutCooldownMS, "60000"), 10, 64)
 	shutdownSec, _ := strconv.Atoi(envOr("SHUTDOWN_TIMEOUT_SEC", "15"))
 
 	return Config{
@@ -68,7 +72,11 @@ func Load() Config {
 }
 
 func envOr(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
+	return envOrValue(os.Getenv(key), fallback)
+}
+
+func envOrValue(v, fallback string) string {
+	if v != "" {
 		return v
 	}
 	return fallback

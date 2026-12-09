@@ -5,6 +5,6 @@
   "scripts": {
     "build": "go build -o dist/server .",
     "dev": "go run .",
-    "start": "./dist/server",
+    "start": "./dist/server"
   }
 }
