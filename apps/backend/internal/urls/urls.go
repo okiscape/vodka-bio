@@ -7,7 +7,7 @@ import (
 )
 
 var allowedProtocols = map[string]bool{
-	"http:": true, "https:": true, "mailto:": true,
+	"http": true, "https": true, "mailto": true,
 }
 
 func IsAllowedHTTPURL(raw string) bool {
@@ -22,7 +22,7 @@ func IsAllowedHTTPURL(raw string) bool {
 	if !allowedProtocols[parsed.Scheme] {
 		return false
 	}
-	if parsed.Scheme == "mailto:" {
+	if parsed.Scheme == "mailto" {
 		return true
 	}
 	return parsed.Hostname() != ""
