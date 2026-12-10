@@ -1,30 +1,14 @@
 # okiscape vodka bio
 > monorepo for my website
 
-backend with gallery, otoring webring, github docker images updates, postgres as db, ratings with some articles functionality
-
-**host .env schema:**
-```env
-NODE_ENV=production
-
-# Frontend
-OTORING_SLUG=
-SENKODIGITAL_REFERRAL=
-GITHUB_REPO_URL=
-API_BASEURL=
-
-# Backend
-HOST=0.0.0.0
-GITHUB_TOKEN=
-API_ACCESS_TOKEN=
-GALLERY_DIR=
-BANNERS_DIR=
-SHOUT_COOLDOWN_MS=
-
-# PostgreSQL
-DB_HOST=
-DB_PORT=
-DB_NAME=
-DB_USER=
-DB_PASSWORD=
-```
+## website features:
+1. shouts
+2. html articles
+3. video banners
+4. gallery & banners "image hosting"
+5. admin panel (with editing almost all content)
+6. go written backend
+7. umami user metrics
+8. otoring webring
+9. projects display
+10. donates display & qr code generation
