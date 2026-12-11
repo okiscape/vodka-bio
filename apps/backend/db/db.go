@@ -137,11 +137,28 @@ func Available() bool {
 	return Pool != nil
 }
 
+type rowsCancel struct {
+	pgx.Rows
+	cancel context.CancelFunc
+}
+
+func (r *rowsCancel) Close() {
+	r.Rows.Close()
+	if r.cancel != nil {
+		r.cancel()
+		r.cancel = nil
+	}
+}
+
 func Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error) {
 	if Pool == nil {
 		return nil, fmt.Errorf("database unavailable")
 	}
 	cctx, cancel := context.WithTimeout(ctx, 30*time.Second)
-	defer cancel()
-	return Pool.Query(cctx, sql, args...)
+	rows, err := Pool.Query(cctx, sql, args...)
+	if err != nil {
+		cancel()
+		return nil, err
+	}
+	return &rowsCancel{Rows: rows, cancel: cancel}, nil
 }

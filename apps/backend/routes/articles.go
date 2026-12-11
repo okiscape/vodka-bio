@@ -172,14 +172,20 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rows, err := db.Query(r.Context(),
-		`SELECT id, title, scores, banner, tags, summary, content FROM articles WHERE id = $1`, id)
+		`SELECT id, title, scores, banner, summary, content, tags, created_at, updated_at
+		 FROM articles WHERE id = $1`, id)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
 	cur, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[articleRow])
 	if err != nil {
-		httputil.Error(w, http.StatusNotFound, "Not found")
+		if err == pgx.ErrNoRows {
+			httputil.Error(w, http.StatusNotFound, "Not found")
+			return
+		}
+		log.Printf("articles patch load: %v", err)
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
 

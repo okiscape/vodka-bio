@@ -61,6 +61,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         &lt;- back to articles
       </Link>
       <div className="article">
+        {item.content && (
+          <div
+						className={`content ` + montserrat.className}
+            dangerouslySetInnerHTML={{ __html: item.content }}
+          />
+        )}
         <div className="meta">
           {item.banner && (
             <img
@@ -98,12 +104,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             </div>
           )}
         </div>
-        {item.content && (
-          <div
-						className={`content ` + montserrat.className}
-            dangerouslySetInnerHTML={{ __html: item.content }}
-          />
-        )}
       </div>
     </div>
   )
