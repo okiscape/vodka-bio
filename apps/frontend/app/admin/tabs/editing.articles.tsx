@@ -27,10 +27,10 @@ function sanitizeNumber(value: string) {
   return v
 }
 
-export default function ArticleForm({ editId, initial, onSave, onCancel }: {
+export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
   editId: number | null
-	initial: { title: string; scores: Score[]; banner: string | null; summary: string; description: string; tags?: string[] }
-	onSave: (data: { title: string; scores: Score[]; banner: string | null; summary: string | null; description: string | null; tags?: string[]}) => Promise<void>
+	initial: { title: string; scores: Score[]; banner: string | null; summary: string; content: string; tags?: string[] }
+	onSave: (data: { title: string; scores: Score[]; banner: string | null; summary: string | null; content: string | null; tags?: string[]}) => Promise<void>
   onCancel: () => void
 }) {
   const [title, setTitle] = useState(initial.title)
@@ -40,8 +40,8 @@ export default function ArticleForm({ editId, initial, onSave, onCancel }: {
   const [scores, setScores] = useState<FormScore[]>(
     initial.scores.map(s => ({ name: s.name, value: String(s.value ?? ''), max: String(s.max ?? '') }))
   )
-  const [description, setDescription] = useState(initial.description)
-  const [descPreview, setDescPreview] = useState(false)
+  const [content, setContent] = useState(initial.content)
+  const [contentPreview, setContentPreview] = useState(false)
 
   function addScore() {
     setScores([...scores, { name: '', value: '', max: '' }])
@@ -73,7 +73,7 @@ export default function ArticleForm({ editId, initial, onSave, onCancel }: {
       banner: banner || null,
 			summary: summary || null,
       tags: tags === undefined ? undefined : tags.split(" ").map(t => t.trim()).filter(Boolean),
-      description: description || null,
+      content: content || null,
     })
   }
 
@@ -135,18 +135,18 @@ export default function ArticleForm({ editId, initial, onSave, onCancel }: {
         </div>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs opacity-40">description (html)</span>
-            <button onClick={() => setDescPreview(!descPreview)}
+            <span className="text-xs opacity-40">content (html)</span>
+            <button onClick={() => setContentPreview(!contentPreview)}
               className="text-xs opacity-40 hover:opacity-100">
-              {descPreview ? 'edit' : 'preview'}
+              {contentPreview ? 'edit' : 'preview'}
             </button>
           </div>
-          {descPreview ? (
-            <div className={`article-description-preview ${montserrat.className}`}
-              dangerouslySetInnerHTML={{ __html: description }} />
+          {contentPreview ? (
+            <div className={`article-content-preview ${montserrat.className}`}
+              dangerouslySetInnerHTML={{ __html: content }} />
           ) : (
-            <textarea value={description} onChange={e => setDescription(e.target.value)}
-              className="article-description-editor font-mono overflow-visible resize-y text-sm px-0"
+            <textarea value={content} onChange={e => setContent(e.target.value)}
+              className="article-content-editor font-mono overflow-visible resize-y text-sm px-0"
               placeholder="<p>html here...</p>" />
           )}
         </div>

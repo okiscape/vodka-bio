@@ -53,10 +53,21 @@ func Init(ctx context.Context) error {
 			scores JSONB NOT NULL DEFAULT '[]'::jsonb,
 			banner TEXT,
 			summary TEXT,
-			description TEXT,
+			content TEXT,
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)`,
+		`DO $$ BEGIN
+			IF EXISTS (
+				SELECT 1 FROM information_schema.columns
+				WHERE table_schema = 'public' AND table_name = 'articles' AND column_name = 'description'
+			) AND NOT EXISTS (
+				SELECT 1 FROM information_schema.columns
+				WHERE table_schema = 'public' AND table_name = 'articles' AND column_name = 'content'
+			) THEN
+				ALTER TABLE articles RENAME COLUMN description TO content;
+			END IF;
+		END $$`,
 		`ALTER TABLE articles ADD COLUMN IF NOT EXISTS summary TEXT`,
 		`ALTER TABLE articles ADD COLUMN IF NOT EXISTS tags TEXT[]`,
 		`CREATE TABLE IF NOT EXISTS site_info (

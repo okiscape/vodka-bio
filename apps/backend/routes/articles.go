@@ -26,7 +26,7 @@ type articleRow struct {
 	Scores             json.RawMessage `json:"scores"`
 	Banner             *string         `json:"banner"`
 	Summary            *string         `json:"summary"`
-	Description        *string         `json:"description"`
+	Content            *string         `json:"content"`
 	Tags               []string        `json:"tags"`
 	WordCount          int             `json:"word_count" db:"-"`
 	ReadingTimeSeconds int             `json:"reading_time_seconds" db:"-"`
@@ -35,19 +35,19 @@ type articleRow struct {
 }
 
 type articleBody struct {
-	Title       *string          `json:"title"`
-	Scores      []map[string]any `json:"scores"`
-	Banner      *string          `json:"banner"`
-	Summary     *string          `json:"summary"`
-	Description *string          `json:"description"`
-	Tags        []string         `json:"tags"`
+	Title   *string          `json:"title"`
+	Scores  []map[string]any `json:"scores"`
+	Banner  *string          `json:"banner"`
+	Summary *string          `json:"summary"`
+	Content *string          `json:"content"`
+	Tags    []string         `json:"tags"`
 }
 
-func articleTextStats(description *string) (wordCount, readingSeconds int) {
-	if description == nil {
+func articleTextStats(content *string) (wordCount, readingSeconds int) {
+	if content == nil {
 		return 0, 0
 	}
-	plain := strings.TrimSpace(htmlTagRe.ReplaceAllString(*description, ""))
+	plain := strings.TrimSpace(htmlTagRe.ReplaceAllString(*content, ""))
 	if plain == "" {
 		return 0, 0
 	}
@@ -60,7 +60,7 @@ func articleTextStats(description *string) (wordCount, readingSeconds int) {
 }
 
 func enrichArticle(item *articleRow) {
-	item.WordCount, item.ReadingTimeSeconds = articleTextStats(item.Description)
+	item.WordCount, item.ReadingTimeSeconds = articleTextStats(item.Content)
 }
 
 func ArticlesList(w http.ResponseWriter, r *http.Request) {
@@ -69,7 +69,7 @@ func ArticlesList(w http.ResponseWriter, r *http.Request) {
 	}
 	short := r.URL.Query().Has("short")
 	rows, err := db.Query(r.Context(),
-		`SELECT id, title, banner, summary, scores, description, tags, created_at, updated_at
+		`SELECT id, title, banner, summary, scores, content, tags, created_at, updated_at
 		 FROM articles ORDER BY created_at DESC`)
 	if err != nil {
 		log.Printf("articles list query: %v", err)
@@ -90,7 +90,7 @@ func ArticlesList(w http.ResponseWriter, r *http.Request) {
 	for i := range items {
 		enrichArticle(&items[i])
 		if short {
-			items[i].Description = nil
+			items[i].Content = nil
 		}
 	}
 	httputil.OK(w, map[string]any{"ok": true, "items": items})
@@ -102,7 +102,7 @@ func ArticlesGet(w http.ResponseWriter, r *http.Request) {
 	}
 	id := r.PathValue("id")
 	rows, err := db.Query(r.Context(),
-		`SELECT id, title, scores, banner, summary, description, created_at, updated_at, tags
+		`SELECT id, title, scores, banner, summary, content, created_at, updated_at, tags
 		 FROM articles WHERE id = $1`, id)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
@@ -143,10 +143,10 @@ func ArticlesCreate(w http.ResponseWriter, r *http.Request) {
 	scoresJSON, _ := json.Marshal(scores)
 
 	rows, err := db.Query(r.Context(),
-		`INSERT INTO articles (title, scores, banner, summary, description, tags)
+		`INSERT INTO articles (title, scores, banner, summary, content, tags)
 		 VALUES ($1, $2, $3, $4, $5, $6)
-		 RETURNING id, title, scores, banner, summary, description, created_at, updated_at, tags`,
-		*body.Title, scoresJSON, banner, body.Summary, body.Description, body.Tags)
+		 RETURNING id, title, scores, banner, summary, content, created_at, updated_at, tags`,
+		*body.Title, scoresJSON, banner, body.Summary, body.Content, body.Tags)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
@@ -172,7 +172,7 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rows, err := db.Query(r.Context(),
-		`SELECT id, title, scores, banner, tags, summary, description FROM articles WHERE id = $1`, id)
+		`SELECT id, title, scores, banner, tags, summary, content FROM articles WHERE id = $1`, id)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
@@ -203,9 +203,9 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 	if body.Summary != nil {
 		summary = body.Summary
 	}
-	description := cur.Description
-	if body.Description != nil {
-		description = body.Description
+	content := cur.Content
+	if body.Content != nil {
+		content = body.Content
 	}
 	tags := cur.Tags
 	if body.Tags != nil {
@@ -213,10 +213,10 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rows, err = db.Query(r.Context(),
-		`UPDATE articles SET title = $1, scores = $2, banner = $3, summary = $4, description = $5, updated_at = NOW(), tags = $7
+		`UPDATE articles SET title = $1, scores = $2, banner = $3, summary = $4, content = $5, updated_at = NOW(), tags = $7
 		 WHERE id = $6
-		 RETURNING id, title, scores, banner, summary, description, created_at, updated_at, tags`,
-		title, scoresJSON, banner, summary, description, id, tags)
+		 RETURNING id, title, scores, banner, summary, content, created_at, updated_at, tags`,
+		title, scoresJSON, banner, summary, content, id, tags)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return

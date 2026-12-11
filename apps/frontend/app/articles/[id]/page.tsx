@@ -56,7 +56,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const item = data.item
 
   return (
-    <div className="article">
+    <div className="article-page">
       <Link href="/articles" className="back">
         &lt;- back to articles
       </Link>
@@ -84,7 +84,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           {item.scores.length > 0 && (
             <div className="scores">
               {item.scores.map((s, i) => (
-                <div key={i}>
+                <div className="score" key={i}>
                   <div className="score-name">{s.name}</div>
                   <div className="score-value">
                     {s.value}
@@ -98,10 +98,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             </div>
           )}
         </div>
-        {item.description && (
+        {item.content && (
           <div
-						className={`description ` + montserrat.className}
-            dangerouslySetInnerHTML={{ __html: item.description }}
+						className={`content ` + montserrat.className}
+            dangerouslySetInnerHTML={{ __html: item.content }}
           />
         )}
       </div>

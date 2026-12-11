@@ -3,24 +3,7 @@
 import { useEffect, useState } from "react"
 import ArticlesList from "./list.articles"
 import ArticlesForm from "./editing.articles"
-
-interface Score {
-  name: string
-  value: number
-  max?: number
-}
-
-interface ArticleItem {
-  id: number
-  title: string
-  scores: Score[]
-  banner: string | null
-  summary: string | null
-  description?: string
-  created_at: string
-	updated_at: string
-  tags?: string[]
-}
+import { ArticleItem, Score } from "@/app/articles/types"
 
 export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
   apiBaseUrl: string
@@ -32,7 +15,7 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
   const [editId, setEditId] = useState<number | null>(null)
 
   function load() {
-    fetch(`${apiBaseUrl}/articles`)
+    fetch(`${apiBaseUrl}/articles?short`)
       .then(r => r.json())
       .then(d => setItems(d.items))
       .catch(() => showStatus(false, 'failed to load articles'))
@@ -41,20 +24,27 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
   useEffect(load, [])
 
   function newForm() {
-    setEditing({ title: '', scores: [], banner: null, summary: '', description: '' })
+    setEditing({ title: '', scores: [], banner: null, summary: '', content: '' })
     setEditId(null)
   }
 
-  function startEdit(item: ArticleItem) {
-    setEditing({
-      title: item.title,
-      scores: item.scores.map(s => ({ name: s.name ?? '', value: s.value ?? 0, max: s.max ?? 10 })),
-      banner: item.banner,
-			summary: item.summary || '',
-			tags: item.tags,
-      description: item.description || '',
-    })
-    setEditId(item.id)
+  async function startEdit(item: ArticleItem) {
+    try {
+      const r = await fetch(`${apiBaseUrl}/articles/${item.id}`)
+      if (!r.ok) throw new Error('load failed')
+      const full = (await r.json()).item as ArticleItem
+      setEditing({
+        title: full.title,
+        scores: full.scores.map(s => ({ name: s.name ?? '', value: s.value ?? 0, max: s.max ?? 10 })),
+        banner: full.banner,
+        summary: full.summary || '',
+        tags: full.tags,
+        content: full.content || '',
+      })
+      setEditId(full.id)
+    } catch (e: any) {
+      showStatus(false, e.message || 'failed to load article')
+    }
   }
 
   function cancelEdit() {
@@ -62,7 +52,7 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
     setEditId(null)
   }
 
-  async function save(data: { title: string; scores: Score[]; banner: string | null; summary: string | null; description: string | null }) {
+  async function save(data: { title: string; scores: Score[]; banner: string | null; summary: string | null; content: string | null; tags?: string[] }) {
     try {
       const method = editId ? 'PATCH' : 'POST'
       const url = editId ? `${apiBaseUrl}/articles/${editId}` : `${apiBaseUrl}/articles`
@@ -83,7 +73,7 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
   async function remove(id: number) {
     if (!confirm(`delete article #${id}?`)) return
     try {
-      const r = await fetch(`${apiBaseUrl}/article/${id}`, {
+      const r = await fetch(`${apiBaseUrl}/articles/${id}`, {
         method: 'DELETE',
         headers: {"Authorization": headers()["Authorization"]},
       })
@@ -102,9 +92,9 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
           title: editing.title!,
           scores: editing.scores,
           banner: editing.banner ?? null,
-					summary: editing.summary ?? '',
-					tags: editing.tags,
-          description: editing.description ?? '',
+          summary: editing.summary ?? '',
+          tags: editing.tags,
+          content: editing.content ?? '',
         }}
         onSave={save}
         onCancel={cancelEdit}

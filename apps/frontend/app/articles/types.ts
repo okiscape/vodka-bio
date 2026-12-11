@@ -11,7 +11,7 @@ export interface ArticleItem {
   scores: Score[]
   banner: string | null
 	summary: string | null
-  description?: string
+  content?: string
   created_at: string
 	updated_at: string
   tags?: string[]
