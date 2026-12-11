@@ -31,7 +31,7 @@ func main() {
 	ctx := context.Background()
 	if err := db.Connect(ctx, cfg); err != nil {
 		log.Printf("Failed to connect to database: %v", err)
-		log.Println("Server will start without database - ratings API will be unavailable")
+		log.Println("Server will start without database - articles API will be unavailable")
 	} else if err := db.Init(ctx); err != nil {
 		log.Printf("Failed to initialize database: %v", err)
 	} else {
@@ -63,11 +63,11 @@ func main() {
 	mux.HandleFunc("GET /api/banners/{filename}", routes.BannersFile(cfg))
 	mux.HandleFunc("DELETE /api/banners/{filename}", routes.BannersDelete(cfg))
 
-	mux.HandleFunc("GET /api/ratings", routes.RatingsList)
-	mux.HandleFunc("GET /api/ratings/{id}", routes.RatingsGet)
-	mux.HandleFunc("POST /api/ratings", routes.RatingsCreate)
-	mux.HandleFunc("PATCH /api/ratings/{id}", routes.RatingsPatch)
-	mux.HandleFunc("DELETE /api/ratings/{id}", routes.RatingsDelete)
+	mux.HandleFunc("GET /api/articles", routes.ArticlesList)
+	mux.HandleFunc("GET /api/articles/{id}", routes.ArticlesGet)
+	mux.HandleFunc("POST /api/articles", routes.ArticlesCreate)
+	mux.HandleFunc("PATCH /api/articles/{id}", routes.ArticlesPatch)
+	mux.HandleFunc("DELETE /api/articles/{id}", routes.ArticlesDelete)
 
 	mux.HandleFunc("GET /api/info", routes.InfoGet)
 	mux.HandleFunc("PATCH /api/info", routes.InfoPatch)

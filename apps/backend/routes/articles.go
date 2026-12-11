@@ -2,8 +2,11 @@ package routes
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
+	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -13,76 +16,117 @@ import (
 	"okiscape/go-api/internal/urls"
 )
 
-type ratingRow struct {
-	ID          int             `json:"id"`
-	Title       string          `json:"title"`
-	Scores      json.RawMessage `json:"scores"`
-	Banner      *string         `json:"banner"`
-	Summary     *string         `json:"summary"`
-	Description *string         `json:"description"`
-	Tags        []string        `json:"tags"`
-	CreatedAt   time.Time       `json:"created_at"`
-	UpdatedAt   time.Time       `json:"updated_at"`
+const articleWordsPerMinute = 160
+
+var htmlTagRe = regexp.MustCompile(`<[^>]*>`)
+
+type articleRow struct {
+	ID                 int             `json:"id"`
+	Title              string          `json:"title"`
+	Scores             json.RawMessage `json:"scores"`
+	Banner             *string         `json:"banner"`
+	Summary            *string         `json:"summary"`
+	Description        *string         `json:"description"`
+	Tags               []string        `json:"tags"`
+	WordCount          int             `json:"word_count" db:"-"`
+	ReadingTimeSeconds int             `json:"reading_time_seconds" db:"-"`
+	CreatedAt          time.Time       `json:"created_at"`
+	UpdatedAt          time.Time       `json:"updated_at"`
 }
 
-type ratingBody struct {
-	Title       *string           `json:"title"`
-	Scores      []map[string]any  `json:"scores"`
-	Banner      *string           `json:"banner"`
-	Summary     *string           `json:"summary"`
-	Description *string           `json:"description"`
-	Tags        []string          `json:"tags"`
+type articleBody struct {
+	Title       *string          `json:"title"`
+	Scores      []map[string]any `json:"scores"`
+	Banner      *string          `json:"banner"`
+	Summary     *string          `json:"summary"`
+	Description *string          `json:"description"`
+	Tags        []string         `json:"tags"`
 }
 
-func RatingsList(w http.ResponseWriter, r *http.Request) {
+func articleTextStats(description *string) (wordCount, readingSeconds int) {
+	if description == nil {
+		return 0, 0
+	}
+	plain := strings.TrimSpace(htmlTagRe.ReplaceAllString(*description, ""))
+	if plain == "" {
+		return 0, 0
+	}
+	wordCount = len(strings.Fields(plain))
+	if wordCount == 0 {
+		return 0, 0
+	}
+	readingSeconds = (wordCount*60 + articleWordsPerMinute - 1) / articleWordsPerMinute
+	return wordCount, readingSeconds
+}
+
+func enrichArticle(item *articleRow) {
+	item.WordCount, item.ReadingTimeSeconds = articleTextStats(item.Description)
+}
+
+func ArticlesList(w http.ResponseWriter, r *http.Request) {
 	if !requireDB(w, r) {
 		return
 	}
+	short := r.URL.Query().Has("short")
 	rows, err := db.Query(r.Context(),
 		`SELECT id, title, banner, summary, scores, description, tags, created_at, updated_at
-		 FROM ratings ORDER BY created_at DESC`)
+		 FROM articles ORDER BY created_at DESC`)
 	if err != nil {
+		log.Printf("articles list query: %v", err)
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
 	defer rows.Close()
 
-	items, err := pgx.CollectRows(rows, pgx.RowToStructByName[ratingRow])
+	items, err := pgx.CollectRows(rows, pgx.RowToStructByName[articleRow])
 	if err != nil {
+		log.Printf("articles list scan: %v", err)
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
 	if items == nil {
-		items = []ratingRow{}
+		items = []articleRow{}
+	}
+	for i := range items {
+		enrichArticle(&items[i])
+		if short {
+			items[i].Description = nil
+		}
 	}
 	httputil.OK(w, map[string]any{"ok": true, "items": items})
 }
 
-func RatingsGet(w http.ResponseWriter, r *http.Request) {
+func ArticlesGet(w http.ResponseWriter, r *http.Request) {
 	if !requireDB(w, r) {
 		return
 	}
 	id := r.PathValue("id")
 	rows, err := db.Query(r.Context(),
 		`SELECT id, title, scores, banner, summary, description, created_at, updated_at, tags
-		 FROM ratings WHERE id = $1`, id)
+		 FROM articles WHERE id = $1`, id)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	item, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[ratingRow])
+	item, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[articleRow])
 	if err != nil {
-		httputil.Error(w, http.StatusNotFound, "Not found")
+		if err == pgx.ErrNoRows {
+			httputil.Error(w, http.StatusNotFound, "Not found")
+			return
+		}
+		log.Printf("articles get scan: %v", err)
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
+	enrichArticle(&item)
 	httputil.OK(w, map[string]any{"ok": true, "item": item})
 }
 
-func RatingsCreate(w http.ResponseWriter, r *http.Request) {
+func ArticlesCreate(w http.ResponseWriter, r *http.Request) {
 	if !requireDB(w, r) {
 		return
 	}
-	var body ratingBody
+	var body articleBody
 	if err := httputil.DecodeJSON(r, &body); err != nil || body.Title == nil || *body.Title == "" {
 		httputil.Error(w, http.StatusBadRequest, "title is required")
 		return
@@ -99,7 +143,7 @@ func RatingsCreate(w http.ResponseWriter, r *http.Request) {
 	scoresJSON, _ := json.Marshal(scores)
 
 	rows, err := db.Query(r.Context(),
-		`INSERT INTO ratings (title, scores, banner, summary, description, tags)
+		`INSERT INTO articles (title, scores, banner, summary, description, tags)
 		 VALUES ($1, $2, $3, $4, $5, $6)
 		 RETURNING id, title, scores, banner, summary, description, created_at, updated_at, tags`,
 		*body.Title, scoresJSON, banner, body.Summary, body.Description, body.Tags)
@@ -107,32 +151,33 @@ func RatingsCreate(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	saved, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[ratingRow])
+	saved, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[articleRow])
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
+	enrichArticle(&saved)
 	httputil.OK(w, map[string]any{"ok": true, "saved": saved})
 }
 
-func RatingsPatch(w http.ResponseWriter, r *http.Request) {
+func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 	if !requireDB(w, r) {
 		return
 	}
 	id := r.PathValue("id")
-	var body ratingBody
+	var body articleBody
 	if err := httputil.DecodeJSON(r, &body); err != nil {
 		httputil.Error(w, http.StatusBadRequest, "Bad request")
 		return
 	}
 
 	rows, err := db.Query(r.Context(),
-		`SELECT id, title, scores, banner, tags, summary, description FROM ratings WHERE id = $1`, id)
+		`SELECT id, title, scores, banner, tags, summary, description FROM articles WHERE id = $1`, id)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	cur, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[ratingRow])
+	cur, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[articleRow])
 	if err != nil {
 		httputil.Error(w, http.StatusNotFound, "Not found")
 		return
@@ -168,7 +213,7 @@ func RatingsPatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rows, err = db.Query(r.Context(),
-		`UPDATE ratings SET title = $1, scores = $2, banner = $3, summary = $4, description = $5, updated_at = NOW(), tags = $7
+		`UPDATE articles SET title = $1, scores = $2, banner = $3, summary = $4, description = $5, updated_at = NOW(), tags = $7
 		 WHERE id = $6
 		 RETURNING id, title, scores, banner, summary, description, created_at, updated_at, tags`,
 		title, scoresJSON, banner, summary, description, id, tags)
@@ -176,20 +221,21 @@ func RatingsPatch(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	saved, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[ratingRow])
+	saved, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[articleRow])
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
+	enrichArticle(&saved)
 	httputil.OK(w, map[string]any{"ok": true, "saved": saved})
 }
 
-func RatingsDelete(w http.ResponseWriter, r *http.Request) {
+func ArticlesDelete(w http.ResponseWriter, r *http.Request) {
 	if !requireDB(w, r) {
 		return
 	}
 	id := r.PathValue("id")
-	rows, err := db.Query(r.Context(), `DELETE FROM ratings WHERE id = $1 RETURNING id`, id)
+	rows, err := db.Query(r.Context(), `DELETE FROM articles WHERE id = $1 RETURNING id`, id)
 	if err != nil {
 		httputil.Internal(w, err)
 		return
@@ -205,5 +251,5 @@ func RatingsDelete(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	httputil.OK(w, map[string]any{"ok": true, "message": "Rating " + strconv.Itoa(deletedID) + " deleted"})
+	httputil.OK(w, map[string]any{"ok": true, "message": "Article " + strconv.Itoa(deletedID) + " deleted"})
 }

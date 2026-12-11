@@ -41,7 +41,13 @@ func Init(ctx context.Context) error {
 	defer client.Release()
 
 	stmts := []string{
-		`CREATE TABLE IF NOT EXISTS ratings (
+		`DO $$ BEGIN
+			IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'ratings')
+			   AND NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'articles') THEN
+				ALTER TABLE ratings RENAME TO articles;
+			END IF;
+		END $$`,
+		`CREATE TABLE IF NOT EXISTS articles (
 			id SERIAL PRIMARY KEY,
 			title TEXT NOT NULL,
 			scores JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -51,8 +57,8 @@ func Init(ctx context.Context) error {
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)`,
-		`ALTER TABLE ratings ADD COLUMN IF NOT EXISTS summary TEXT`,
-		`ALTER TABLE ratings ADD COLUMN IF NOT EXISTS tags TEXT[]`,
+		`ALTER TABLE articles ADD COLUMN IF NOT EXISTS summary TEXT`,
+		`ALTER TABLE articles ADD COLUMN IF NOT EXISTS tags TEXT[]`,
 		`CREATE TABLE IF NOT EXISTS site_info (
 			id INTEGER PRIMARY KEY DEFAULT 1,
 			about JSONB NOT NULL DEFAULT '{}'::jsonb,
