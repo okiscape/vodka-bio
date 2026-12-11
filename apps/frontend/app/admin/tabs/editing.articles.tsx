@@ -86,6 +86,15 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
     setBody('')
   }
 
+  function removeLocale() {
+    if (activeLocale === defaultLocale) return
+    const nextLocales = { ...locales }
+    delete nextLocales[activeLocale]
+    setLocales(nextLocales)
+    setActiveLocale(defaultLocale)
+    setBody(nextLocales[defaultLocale] ?? '')
+  }
+
   function addScore() {
     setScores([...scores, { name: '', value: '', max: '' }])
   }
@@ -151,9 +160,14 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
           />
           <button type="button" onClick={addLocale} className="text-xs opacity-40 hover:opacity-100">+ locale</button>
           {activeLocale !== defaultLocale && (
-            <button type="button" onClick={() => setDefaultLocale(activeLocale)} className="text-xs opacity-40 hover:opacity-100">
-              set as default
-            </button>
+            <>
+              <button type="button" onClick={() => setDefaultLocale(activeLocale)} className="text-xs opacity-40 hover:opacity-100">
+                set as default
+              </button>
+              <button type="button" onClick={removeLocale} className="text-xs opacity-40 hover:opacity-100">
+                remove locale
+              </button>
+            </>
           )}
         </div>
       </div>
