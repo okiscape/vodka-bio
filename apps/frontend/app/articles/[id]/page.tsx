@@ -66,6 +66,10 @@ export default async function Page({
   const item = data.item
   const localeKeys = articleLocaleKeys(item)
   const { locale, body } = resolveArticleBody(item, loc)
+  const words = body
+    ? body.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length
+    : 0
+  const readMin = words > 0 ? Math.max(1, Math.ceil(words / 120)) : 0
 
   return (
     <div className="article-page">
@@ -76,7 +80,7 @@ export default async function Page({
         {body && (
           <ArticleMarkdown source={body} className={`content ${montserrat.className}`} />
         )}
-        <div className="meta">
+        <div className={"meta "+montserrat.className}>
           <ArticleLocaleSelect locales={localeKeys} active={locale} />
           {item.banner && (
             <img
@@ -113,6 +117,8 @@ export default async function Page({
               ))}
             </div>
           )}
+          <p className="dates">Words: {words}</p>
+          <p className="dates">Estimated reading: ~{readMin} minutes (120wpm)</p>
         </div>
       </div>
     </div>
