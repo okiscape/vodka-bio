@@ -8,6 +8,7 @@ import rehypeSanitize from 'rehype-sanitize'
 import { articleMarkdownComponents } from './components'
 import { remarkUnderline } from './remarkUnderline'
 import { articleMarkdownSanitizeSchema } from './sanitizeSchema'
+import 'highlight.js/styles/github-dark.css'
 import './article-markdown.css'
 
 export default function ArticleMarkdown({

@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
 	output: 'standalone',
+  async redirects() {
+    return [
+      { source: '/ratings', destination: '/articles', permanent: true },
+      { source: '/ratings/:id', destination: '/articles/:id', permanent: true },
+    ]
+  },
 	env: {
     GITHUB_REPO_URL: process.env.GITHUB_REPO_URL,
 		SENKODIGITAL_REFERRAL: process.env.SENKODIGITAL_REFERRAL,
