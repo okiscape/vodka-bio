@@ -112,11 +112,19 @@
   }
 }
 
-@media (max-width: 900px) {
-  .article-page>.article>.meta {
-    width: 100%;
+@media (max-width: 899px) {
+  .article-page > .article {
+    display: flex;
+    flex-direction: column;
   }
-  .article-page>.article>.meta>.banner {
+
+  .article-page > .article > .meta {
+    order: -1;
+    width: 100%;
+    margin-bottom: 2rem;
+  }
+
+  .article-page > .article > .meta > .banner {
     height: 12rem;
   }
 }
