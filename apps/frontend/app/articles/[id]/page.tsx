@@ -5,6 +5,7 @@ import './article.css'
 import { Montserrat } from 'next/font/google'
 import { isRecent } from '../funcs'
 import { ArticleItem } from '../types'
+import ArticleMarkdown from '@/lib/articleMarkdown/ArticleMarkdown'
 
 export const dynamic = 'force-dynamic'
 
@@ -62,10 +63,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </Link>
       <div className="article">
         {item.content && (
-          <div
-						className={`content ` + montserrat.className}
-            dangerouslySetInnerHTML={{ __html: item.content }}
-          />
+          <ArticleMarkdown source={item.content} className={`content ${montserrat.className}`} />
         )}
         <div className="meta">
           {item.banner && (

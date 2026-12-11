@@ -2,6 +2,7 @@
 
 import { Montserrat } from "next/font/google"
 import { useState } from "react"
+import ArticleMarkdown from "@/lib/articleMarkdown/ArticleMarkdown"
 
 const montserrat = Montserrat({
   weight: '400',
@@ -135,19 +136,20 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
         </div>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs opacity-40">content (html)</span>
+            <span className="text-xs opacity-40">content (markdown)</span>
             <button onClick={() => setContentPreview(!contentPreview)}
               className="text-xs opacity-40 hover:opacity-100">
               {contentPreview ? 'edit' : 'preview'}
             </button>
           </div>
           {contentPreview ? (
-            <div className={`article-content-preview ${montserrat.className}`}
-              dangerouslySetInnerHTML={{ __html: content }} />
+            <div className={`article-content-preview ${montserrat.className}`}>
+              <ArticleMarkdown source={content} />
+            </div>
           ) : (
             <textarea value={content} onChange={e => setContent(e.target.value)}
               className="article-content-editor font-mono overflow-visible resize-y text-sm px-0"
-              placeholder="<p>html here...</p>" />
+              placeholder={"# heading\n**bold** *italic* ++underline++ ~~strike~~ `inline code`\n> quote\n- list item"} />
           )}
         </div>
       </div>

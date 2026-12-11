@@ -91,7 +91,7 @@
       }
     }
 
-    > .content {
+    > .content.md-reader {
       flex: 1;
       min-width: 0;
     }

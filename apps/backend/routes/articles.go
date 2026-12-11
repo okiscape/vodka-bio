@@ -18,7 +18,26 @@ import (
 
 const articleWordsPerMinute = 160
 
-var htmlTagRe = regexp.MustCompile(`<[^>]*>`)
+var (
+	htmlTagRe    = regexp.MustCompile(`<[^>]*>`)
+	fencedCodeRe = regexp.MustCompile("(?s)```(?:\\w*)\\n?.*?```")
+	inlineCodeRe = regexp.MustCompile("`[^`]+`")
+	mdLinkRe     = regexp.MustCompile(`!\[([^\]]*)\]\([^)]*\)|\[([^\]]*)\]\([^)]*\)`)
+	mdDecorRe    = regexp.MustCompile(`(?m)^#{1,4}\s+|^>\s?|^(?:[-*+]|\d+\.)\s+`)
+	mdMarkerRe   = regexp.MustCompile(`[*_~+\\|]+`)
+)
+
+func markdownPlainText(content string) string {
+	s := content
+	s = fencedCodeRe.ReplaceAllString(s, " ")
+	s = inlineCodeRe.ReplaceAllString(s, " ")
+	s = mdLinkRe.ReplaceAllString(s, "$1$2")
+	s = htmlTagRe.ReplaceAllString(s, " ")
+	s = mdDecorRe.ReplaceAllString(s, " ")
+	s = strings.ReplaceAll(s, "|", " ")
+	s = mdMarkerRe.ReplaceAllString(s, " ")
+	return strings.TrimSpace(s)
+}
 
 type articleRow struct {
 	ID                 int             `json:"id"`
@@ -47,7 +66,7 @@ func articleTextStats(content *string) (wordCount, readingSeconds int) {
 	if content == nil {
 		return 0, 0
 	}
-	plain := strings.TrimSpace(htmlTagRe.ReplaceAllString(*content, ""))
+	plain := markdownPlainText(*content)
 	if plain == "" {
 		return 0, 0
 	}
