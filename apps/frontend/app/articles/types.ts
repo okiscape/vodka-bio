@@ -5,7 +5,7 @@ export interface Score {
   max?: number
 }
 
-export interface RatingItem {
+export interface ArticleItem {
   id: number
   title: string
   scores: Score[]

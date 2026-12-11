@@ -1,18 +1,18 @@
 'use client'
 
-import { RatingItem } from "@/app/ratings/types"
+import { ArticleItem } from "@/app/articles/types"
 
-export default function RatingsList({ items, onNew, onEdit, onRemove }: {
-  items: RatingItem[]
+export default function ArticlesList({ items, onNew, onEdit, onRemove }: {
+  items: ArticleItem[]
   onNew: () => void
-  onEdit: (item: RatingItem) => void
+  onEdit: (item: ArticleItem) => void
   onRemove: (id: number) => void
 }) {
   return (
     <>
       <button onClick={onNew}
         className="text-sm self-start opacity-60 hover:opacity-100">
-        + new rating
+        + new article
       </button>
       <div className="admin-grid-list">
         {items.map(item => (

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import GalleryTab from "./tabs/gallery"
 import BannersTab from "./tabs/banners"
-import RatingsTab from "./tabs/ratings"
+import ArticlesTab from "./tabs/articles"
 import MainTab from "./tabs/main"
 import ShoutsTab from "./tabs/shouts"
 import ProjectsTab from "./tabs/projects"
@@ -16,7 +16,7 @@ type Props = {
 const STORAGE_KEY = 'admin_token'
 
 export default function AdminPanel({ apiBaseUrl }: Props) {
-  const [tab, setTab] = useState<'main' | 'gallery' | 'banners' | 'ratings' | 'shouts' | 'projects' | 'donates'>('main')
+  const [tab, setTab] = useState<'main' | 'gallery' | 'banners' | 'articles' | 'shouts' | 'projects' | 'donates'>('main')
   const [token, setToken] = useState('')
   const [tokenInput, setTokenInput] = useState('')
   const [statusMsg, setStatusMsg] = useState<{ ok: boolean, text: string } | null>(null)
@@ -128,7 +128,7 @@ export default function AdminPanel({ apiBaseUrl }: Props) {
       )}
 
       <div className="admin-tabs">
-        {(['main', 'gallery', 'banners', 'ratings', 'shouts', 'projects', 'donates'] as const).map(t => (
+        {(['main', 'gallery', 'banners', 'articles', 'shouts', 'projects', 'donates'] as const).map(t => (
           <button
             key={t}
             className={`admin-tab ${tab === t ? 'active' : 'opacity-40 hover:opacity-100'}`}
@@ -142,7 +142,7 @@ export default function AdminPanel({ apiBaseUrl }: Props) {
       {tab === 'main' && <MainTab apiBaseUrl={apiBaseUrl} headers={headers} showStatus={showStatus} />}
       {tab === 'gallery' && <GalleryTab apiBaseUrl={apiBaseUrl} headers={headers} showStatus={showStatus} />}
       {tab === 'banners' && <BannersTab apiBaseUrl={apiBaseUrl} headers={headers} showStatus={showStatus} />}
-      {tab === 'ratings' && <RatingsTab apiBaseUrl={apiBaseUrl} headers={headers} showStatus={showStatus} />}
+      {tab === 'articles' && <ArticlesTab apiBaseUrl={apiBaseUrl} headers={headers} showStatus={showStatus} />}
       {tab === 'shouts' && <ShoutsTab apiBaseUrl={apiBaseUrl} headers={headers} showStatus={showStatus} />}
       {tab === 'projects' && <ProjectsTab apiBaseUrl={apiBaseUrl} headers={headers} showStatus={showStatus} />}
       {tab === 'donates' && <DonatesTab apiBaseUrl={apiBaseUrl} headers={headers} showStatus={showStatus} />}

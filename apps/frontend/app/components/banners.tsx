@@ -21,7 +21,7 @@ export default async function Banners({apiBaseUrl}: Props) {
  } catch { return null }
  if (!banners) return
 
- const mybanners = banners ? banners.filter((item) => item.href?.includes("oki.vodka")) : null
+ const mybanners = banners ? banners.filter((item) => item.href?.includes(process.env.DOMAIN ?? "okiscape")) : null
 
  return (
    banners && <>

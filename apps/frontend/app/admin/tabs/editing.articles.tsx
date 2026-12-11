@@ -27,7 +27,7 @@ function sanitizeNumber(value: string) {
   return v
 }
 
-export default function RatingsForm({ editId, initial, onSave, onCancel }: {
+export default function ArticleForm({ editId, initial, onSave, onCancel }: {
   editId: number | null
 	initial: { title: string; scores: Score[]; banner: string | null; summary: string; description: string; tags?: string[] }
 	onSave: (data: { title: string; scores: Score[]; banner: string | null; summary: string | null; description: string | null; tags?: string[]}) => Promise<void>
@@ -79,9 +79,9 @@ export default function RatingsForm({ editId, initial, onSave, onCancel }: {
 
   return (
     <div className="w-full max-w-3xl flex flex-col gap-6">
-      <p className="text-xl">{editId ? 'edit rating' : 'new rating'}</p>
+      <p className="text-xl">{editId ? 'edit article' : 'new article'}</p>
 
-      <div className="rating-editor">
+      <div className="article-editor">
         <div className="flex flex-col min-w-80">
           {banner && (
             <img src={banner} className="w-full h-48 object-cover" />
@@ -142,11 +142,11 @@ export default function RatingsForm({ editId, initial, onSave, onCancel }: {
             </button>
           </div>
           {descPreview ? (
-            <div className={`rating-description-preview ${montserrat.className}`}
+            <div className={`article-description-preview ${montserrat.className}`}
               dangerouslySetInnerHTML={{ __html: description }} />
           ) : (
             <textarea value={description} onChange={e => setDescription(e.target.value)}
-              className="rating-description-editor font-mono overflow-visible resize-y text-sm px-0"
+              className="article-description-editor font-mono overflow-visible resize-y text-sm px-0"
               placeholder="<p>html here...</p>" />
           )}
         </div>

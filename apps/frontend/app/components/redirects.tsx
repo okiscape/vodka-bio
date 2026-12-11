@@ -10,8 +10,8 @@ export default function Redirects() {
           <p>gallery</p>
           <p>my shitposts</p>
         </a>
-        <a className="hover-fill" href="/ratings">
-          <p>ratings</p>
+        <a className="hover-fill" href="/articles">
+          <p>articles</p>
           <p>my opinions articles</p>
         </a>
       </div>

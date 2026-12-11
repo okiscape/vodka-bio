@@ -3,8 +3,8 @@
 import { Montserrat } from 'next/font/google'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { RatingItem } from './types'
-import { getRating } from './funcs'
+import { ArticleItem } from './types'
+import { getArticle } from './funcs'
 
 
 const montserrat = Montserrat({
@@ -23,13 +23,13 @@ function isRecent(iso: string) {
   return (now.getTime() - d.getTime()) < 3 * 24 * 60 * 60 * 1000
 }
 
-export default function RatingsList({ apiBaseUrl }: { apiBaseUrl: string }) {
+export default function ArticlesList({ apiBaseUrl }: { apiBaseUrl: string }) {
 	const [apiAlive, setApiAlive] = useState<boolean | null>(null)
 	const [filters, setFilters] = useState<string[]>([])
 	const [allTags, setAllTags] = useState<string[]>([])
-	const [fetchedRatings, setFetchedRatings] = useState<RatingItem[] | null>(null)
+	const [fetchedArticles, setFetchedArticles] = useState<ArticleItem[] | null>(null)
 
-	async function fetchRatings() {
+	async function fetchArticles() {
 	  try {
 	    if (!apiBaseUrl) {
 	      console.error('API_BASEURL is not defined')
@@ -37,10 +37,10 @@ export default function RatingsList({ apiBaseUrl }: { apiBaseUrl: string }) {
 	      return
 	    }
 
-	    const res = await getRating(apiBaseUrl)
+	    const res = await getArticle(apiBaseUrl)
 
 	    if (!res) {
-	      console.error('getRating returned null/undefined')
+	      console.error('getArticle returned null/undefined')
 	      setApiAlive(false)
 	      return
 	    }
@@ -49,19 +49,19 @@ export default function RatingsList({ apiBaseUrl }: { apiBaseUrl: string }) {
 	    setApiAlive(true)
 
 	    if (data) {
-	      setFetchedRatings(data)
-	      setAllTags(Array.from(new Set(data.flatMap((r: RatingItem) => r.tags || []))))
+	      setFetchedArticles(data)
+	      setAllTags(Array.from(new Set(data.flatMap((r: ArticleItem) => r.tags || []))))
 	    } else {
-	      setFetchedRatings([])
+	      setFetchedArticles([])
 	    }
 	  } catch (e) {
-	    console.error('fetchRatings failed:', e)
+	    console.error('fetchArticles failed:', e)
 	    setApiAlive(false)
 	  }
 	}
 
 	useEffect(() => {
-		fetchRatings()
+		fetchArticles()
   }, [])
 
 	function toggleFilter(tag: string) {
@@ -73,14 +73,14 @@ export default function RatingsList({ apiBaseUrl }: { apiBaseUrl: string }) {
   }
 
 	return (
-		<div className="ratings-page">
-      <p className="ratings-heading">ratings!</p>
-      <p className="ratings-subtitle">things that.. i have opinion about</p>
+		<div className="articles-page">
+      <p className="articles-heading">articles!</p>
+      <p className="articles-subtitle">written by me articles and shitposts!</p>
 
-      {apiAlive === null && <p className="ratings-error">loading...</p>}
-      {apiAlive === false && <p className="ratings-error">API is died. Try again later on contact me, my contacts is on main page.</p>}
-      {fetchedRatings !== null && <>
-				{fetchedRatings.length <= 0 ? <p className="ratings-empty">That's pretty strange, either i've nothing rated yet, or the API is dead...</p> :
+      {apiAlive === null && <p className="articles-error">loading...</p>}
+      {apiAlive === false && <p className="articles-error">API is died. Try again later on contact me, my contacts is on main page.</p>}
+      {fetchedArticles !== null && <>
+				{fetchedArticles.length <= 0 ? <p className="articles-empty">That's pretty strange, either i've nothing rated yet, or the API is dead...</p> :
 					<>
 						<p className='mb-1'>tags</p>
 						<div className='tags'>
@@ -94,22 +94,22 @@ export default function RatingsList({ apiBaseUrl }: { apiBaseUrl: string }) {
 	              </div>
 							))}
 						</div>
-							{fetchedRatings.filter((rating) =>
+							{fetchedArticles.filter((article) =>
 									filters.length === 0 ||
-									filters.every((tag) => rating.tags?.includes(tag)))
+									filters.every((tag) => article.tags?.includes(tag)))
 								.length == 0 &&
-									<p>no ratings was found with that filters :(</p>}
-						<div className="ratings-grid">
-							{fetchedRatings
+									<p>no articles was found with that filters :(</p>}
+						<div className="articles-grid">
+							{fetchedArticles
 								.sort((a, b) => new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime())
-								.filter((rating) =>
+								.filter((article) =>
 									filters.length === 0 ||
-									filters.every((tag) => rating.tags?.includes(tag)))
+									filters.every((tag) => article.tags?.includes(tag)))
 								.map((item) => (
 	              <Link
 	                key={item.id}
-	                href={`/ratings/${item.id}`}
-	                className="ratings-card"
+	                href={`/articles/${item.id}`}
+	                className="articles-card"
 	              >
 	              {item.banner && (
 	                <img

@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from "react"
-import RatingsList from "./list.ratings"
-import RatingsForm from "./editing.ratings"
+import ArticlesList from "./list.articles"
+import ArticlesForm from "./editing.articles"
 
 interface Score {
   name: string
@@ -10,7 +10,7 @@ interface Score {
   max?: number
 }
 
-interface RatingItem {
+interface ArticleItem {
   id: number
   title: string
   scores: Score[]
@@ -22,20 +22,20 @@ interface RatingItem {
   tags?: string[]
 }
 
-export default function RatingsTab({ apiBaseUrl, headers, showStatus }: {
+export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
   apiBaseUrl: string
   headers: () => Record<string, string>
   showStatus: (ok: boolean, text: string) => void
 }) {
-  const [items, setItems] = useState<RatingItem[]>([])
-  const [editing, setEditing] = useState<Partial<RatingItem> & { scores: Score[] } | null>(null)
+  const [items, setItems] = useState<ArticleItem[]>([])
+  const [editing, setEditing] = useState<Partial<ArticleItem> & { scores: Score[] } | null>(null)
   const [editId, setEditId] = useState<number | null>(null)
 
   function load() {
-    fetch(`${apiBaseUrl}/ratings`)
+    fetch(`${apiBaseUrl}/articles`)
       .then(r => r.json())
       .then(d => setItems(d.items))
-      .catch(() => showStatus(false, 'failed to load ratings'))
+      .catch(() => showStatus(false, 'failed to load articles'))
   }
 
   useEffect(load, [])
@@ -45,7 +45,7 @@ export default function RatingsTab({ apiBaseUrl, headers, showStatus }: {
     setEditId(null)
   }
 
-  function startEdit(item: RatingItem) {
+  function startEdit(item: ArticleItem) {
     setEditing({
       title: item.title,
       scores: item.scores.map(s => ({ name: s.name ?? '', value: s.value ?? 0, max: s.max ?? 10 })),
@@ -65,7 +65,7 @@ export default function RatingsTab({ apiBaseUrl, headers, showStatus }: {
   async function save(data: { title: string; scores: Score[]; banner: string | null; summary: string | null; description: string | null }) {
     try {
       const method = editId ? 'PATCH' : 'POST'
-      const url = editId ? `${apiBaseUrl}/ratings/${editId}` : `${apiBaseUrl}/ratings`
+      const url = editId ? `${apiBaseUrl}/articles/${editId}` : `${apiBaseUrl}/articles`
       const r = await fetch(url, {
         method,
         headers: headers(),
@@ -81,9 +81,9 @@ export default function RatingsTab({ apiBaseUrl, headers, showStatus }: {
   }
 
   async function remove(id: number) {
-    if (!confirm(`delete rating #${id}?`)) return
+    if (!confirm(`delete article #${id}?`)) return
     try {
-      const r = await fetch(`${apiBaseUrl}/ratings/${id}`, {
+      const r = await fetch(`${apiBaseUrl}/article/${id}`, {
         method: 'DELETE',
         headers: {"Authorization": headers()["Authorization"]},
       })
@@ -96,7 +96,7 @@ export default function RatingsTab({ apiBaseUrl, headers, showStatus }: {
 
   if (editing) {
     return (
-      <RatingsForm
+      <ArticlesForm
         editId={editId}
         initial={{
           title: editing.title!,
@@ -113,7 +113,7 @@ export default function RatingsTab({ apiBaseUrl, headers, showStatus }: {
   }
 
   return (
-    <RatingsList
+    <ArticlesList
       items={items}
       onNew={newForm}
       onEdit={startEdit}

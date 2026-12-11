@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import './article.css'
 import { Montserrat } from 'next/font/google'
 import { isRecent } from '../funcs'
-import { RatingItem } from '../types'
+import { ArticleItem } from '../types'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,13 +20,13 @@ function fmtDate(iso: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
-  const res = await fetch(`${process.env.API_BASEURL}/ratings/${id}`)
+  const res = await fetch(`${process.env.API_BASEURL}/articles/${id}`)
   if (!res.ok) return {}
-  const data = await res.json() as { item: RatingItem }
+  const data = await res.json() as { item: ArticleItem }
   const item = data.item
 
   const title = item.title
-  const description = item.summary || `rating by okiscape`
+  const description = item.summary || `article by okiscape`
   const imgUrl = item.banner
 
   return {
@@ -50,15 +50,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const res = await fetch(`${process.env.API_BASEURL}/ratings/${id}`)
+  const res = await fetch(`${process.env.API_BASEURL}/articles/${id}`)
   if (!res.ok) return redirect("/404")
-  const data = await res.json() as { item: RatingItem }
+  const data = await res.json() as { item: ArticleItem }
   const item = data.item
 
   return (
-    <div className="rating">
-      <Link href="/ratings" className="back">
-        &lt;- back to ratings
+    <div className="article">
+      <Link href="/articles" className="back">
+        &lt;- back to articles
       </Link>
       <div className="article">
         <div className="meta">

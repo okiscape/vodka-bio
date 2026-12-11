@@ -1,21 +1,21 @@
 import { cache } from 'react'
-import { RatingItem } from './types'
+import { ArticleItem } from './types'
 
-export const getRating = cache(async (apiurl: string, id?: string) => {
+export const getArticle = cache(async (apiurl: string, id?: string) => {
   if (!apiurl) {
     console.error('API_BASEURL is not defined')
     return { ok: false }
   }
   try {
-    const res = await fetch(`${apiurl}/ratings${id !== undefined ? "/" + id : ''}`, {
+    const res = await fetch(`${apiurl}/articles${id !== undefined ? "/" + id : ''}`, {
       next: { revalidate: 60 }
 		})
 
 		if (!res.ok) return { ok: false }
 
-    return await res.json() as { ok: boolean; items?: RatingItem[], item?: RatingItem }
+    return await res.json() as { ok: boolean; items?: ArticleItem[], item?: ArticleItem }
   } catch (err) {
-    console.error('getRating failed:', err)
+    console.error('getArticle failed:', err)
     return { ok: false }
 	}
 })

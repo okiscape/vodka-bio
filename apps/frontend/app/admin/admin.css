@@ -59,7 +59,7 @@
 	gap: 0.75rem;
 }
 
-.rating-editor {
+.article-editor {
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -73,12 +73,12 @@
 	gap: 0.5rem;
 }
 
-.rating-description-preview {
+.article-description-preview {
 	width: 100%;
 	min-height: 8rem;
 }
 
-.rating-description-editor {
+.article-description-editor {
 	width: 100%;
 	min-height: 10rem;
 }
@@ -177,17 +177,17 @@
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 
-	.rating-editor {
+	.article-editor {
 		flex-direction: row;
 		gap: 4rem;
 		min-height: 24rem;
 	}
 
-	.rating-description-preview {
+	.article-description-preview {
 		width: 42.5rem;
 	}
 
-	.rating-description-editor {
+	.article-description-editor {
 		width: 42.5rem;
 		min-height: 16rem;
 	}
