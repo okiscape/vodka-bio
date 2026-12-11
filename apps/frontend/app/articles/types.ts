@@ -22,4 +22,6 @@ export interface ArticleItem {
   created_at: string
 	updated_at: string
   tags?: string[]
+  word_count?: number
+  reading_time_seconds?: number
 }

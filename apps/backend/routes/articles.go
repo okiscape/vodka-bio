@@ -322,12 +322,7 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 				if incoming.Default != "" {
 					doc.Default = incoming.Default
 				}
-				if doc.Locales == nil {
-					doc.Locales = map[string]string{}
-				}
-				for k, text := range incoming.Locales {
-					doc.Locales[k] = text
-				}
+				doc.Locales = incoming.Locales
 			}
 		}
 	}

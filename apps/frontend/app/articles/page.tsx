@@ -1,4 +1,4 @@
-import ArticlesList from './articles-list'
+import ArticlesList from './client.page'
 
 export const dynamic = 'force-dynamic'
 
