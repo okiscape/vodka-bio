@@ -137,35 +137,34 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.875rem;
+      border: none;
 
-      > .md-thead {
-        > .md-tr {
-          > .md-th {
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 0.45rem 0.65rem;
-            text-align: left;
-            vertical-align: top;
-            font-weight: 600;
-            background: rgba(255, 255, 255, 0.06);
-          }
-        }
+      > .md-thead > .md-tr > .md-th,
+      > .md-tbody > .md-tr > .md-td {
+        padding: 0.45rem 0.65rem;
+        text-align: left;
+        vertical-align: top;
+        border: none;
+        border-right: 1px solid rgba(255, 255, 255, 0.2);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
       }
 
-      > .md-tbody {
-        > .md-tr {
-          > .md-td {
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 0.45rem 0.65rem;
-            text-align: left;
-            vertical-align: top;
-          }
+      > .md-thead > .md-tr > .md-th {
+        font-weight: 700;
+        background: transparent;
+      }
 
-          &:nth-child(even) {
-            > .md-td {
-              background: rgba(255, 255, 255, 0.02);
-            }
-          }
-        }
+      > .md-thead > .md-tr > .md-th:last-child,
+      > .md-tbody > .md-tr > .md-td:last-child {
+        border-right: none;
+      }
+
+      > .md-tbody > .md-tr:last-child > .md-td {
+        border-bottom: none;
+      }
+
+      > .md-tbody > .md-tr:nth-child(even) > .md-td {
+        background: rgba(255, 255, 255, 0.02);
       }
     }
   }
