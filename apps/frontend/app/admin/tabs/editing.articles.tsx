@@ -2,6 +2,8 @@
 
 import { Montserrat } from "next/font/google"
 import { useState } from "react"
+import { parseArticleContent } from "@/app/articles/content-doc"
+import { ArticleContentDoc, ArticleItem } from "@/app/articles/types"
 import ArticleMarkdown from "@/lib/articleMarkdown/ArticleMarkdown"
 
 const montserrat = Montserrat({
@@ -28,21 +30,61 @@ function sanitizeNumber(value: string) {
   return v
 }
 
+function localesForForm(item: Pick<ArticleItem, 'content' | 'default_locale'>): {
+  defaultLocale: string
+  locales: Record<string, string>
+} {
+  const doc = parseArticleContent(item as ArticleItem)
+  return { defaultLocale: doc.default, locales: { ...doc.locales } }
+}
+
 export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
   editId: number | null
-	initial: { title: string; scores: Score[]; banner: string | null; summary: string; content: string; tags?: string[] }
-	onSave: (data: { title: string; scores: Score[]; banner: string | null; summary: string | null; content: string | null; tags?: string[]}) => Promise<void>
+	initial: Pick<ArticleItem, 'title' | 'banner' | 'summary' | 'content' | 'default_locale' | 'tags'> & {
+    scores: Score[]
+  }
+	onSave: (data: {
+    title: string
+    scores: Score[]
+    banner: string | null
+    summary: string | null
+    content: ArticleContentDoc
+    tags?: string[]
+  }) => Promise<void>
   onCancel: () => void
 }) {
+  const seeded = localesForForm(initial)
+  const [defaultLocale, setDefaultLocale] = useState(seeded.defaultLocale)
+  const [activeLocale, setActiveLocale] = useState(seeded.defaultLocale)
+  const [locales, setLocales] = useState<Record<string, string>>(seeded.locales)
   const [title, setTitle] = useState(initial.title)
   const [banner, setBanner] = useState(initial.banner ?? '')
-  const [summary, setSummary] = useState(initial.summary)
+  const [summary, setSummary] = useState(initial.summary ?? '')
   const [tags, setTags] = useState<string | undefined>(initial.tags?.join(" "))
   const [scores, setScores] = useState<FormScore[]>(
     initial.scores.map(s => ({ name: s.name, value: String(s.value ?? ''), max: String(s.max ?? '') }))
   )
-  const [content, setContent] = useState(initial.content)
+  const [body, setBody] = useState(seeded.locales[seeded.defaultLocale] ?? '')
   const [contentPreview, setContentPreview] = useState(false)
+  const [newLocaleCode, setNewLocaleCode] = useState('')
+
+  function switchLocale(next: string) {
+    if (next === activeLocale) return
+    const nextLocales = { ...locales, [activeLocale]: body }
+    setLocales(nextLocales)
+    setActiveLocale(next)
+    setBody(nextLocales[next] ?? '')
+  }
+
+  function addLocale() {
+    const code = newLocaleCode.trim().toLowerCase()
+    if (!code || locales[code] !== undefined) return
+    const nextLocales = { ...locales, [activeLocale]: body, [code]: '' }
+    setLocales(nextLocales)
+    setNewLocaleCode('')
+    setActiveLocale(code)
+    setBody('')
+  }
 
   function addScore() {
     setScores([...scores, { name: '', value: '', max: '' }])
@@ -64,6 +106,11 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
 
   async function handleSave() {
     if (!title) return
+    const savedLocales = { ...locales, [activeLocale]: body }
+    const contentDoc: ArticleContentDoc = {
+      default: defaultLocale,
+      locales: savedLocales,
+    }
     await onSave({
       title,
       scores: scores.filter((score) => score.name && score.value).map(s => ({
@@ -74,13 +121,42 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
       banner: banner || null,
 			summary: summary || null,
       tags: tags === undefined ? undefined : tags.split(" ").map(t => t.trim()).filter(Boolean),
-      content: content || null,
+      content: contentDoc,
     })
   }
 
   return (
     <div className="w-full max-w-3xl flex flex-col gap-6">
       <p className="text-xl">{editId ? 'edit article' : 'new article'}</p>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-xs opacity-40">content locales (markdown only)</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {Object.keys(locales).sort().map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => switchLocale(code)}
+              className={`text-xs px-2 py-1 border ${activeLocale === code ? 'opacity-100 border-yellow-400 text-yellow-400' : 'opacity-40 border-current'}`}
+            >
+              {code.toUpperCase()}
+              {defaultLocale === code ? ' *' : ''}
+            </button>
+          ))}
+          <input
+            value={newLocaleCode}
+            onChange={e => setNewLocaleCode(e.target.value)}
+            placeholder="ru"
+            className="text-xs w-14 px-1"
+          />
+          <button type="button" onClick={addLocale} className="text-xs opacity-40 hover:opacity-100">+ locale</button>
+          {activeLocale !== defaultLocale && (
+            <button type="button" onClick={() => setDefaultLocale(activeLocale)} className="text-xs opacity-40 hover:opacity-100">
+              set as default
+            </button>
+          )}
+        </div>
+      </div>
 
       <div className="article-editor">
         <div className="flex flex-col min-w-80">
@@ -144,10 +220,10 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
           </div>
           {contentPreview ? (
             <div className={`article-content-preview ${montserrat.className}`}>
-              <ArticleMarkdown source={content} />
+              <ArticleMarkdown source={body} />
             </div>
           ) : (
-            <textarea value={content} onChange={e => setContent(e.target.value)}
+            <textarea value={body} onChange={e => setBody(e.target.value)}
               className="article-content-editor font-mono overflow-visible resize-y text-sm px-0"
               placeholder={"# heading\n**bold** *italic* ++underline++ ~~strike~~ `inline code`\n> quote\n- list item"} />
           )}

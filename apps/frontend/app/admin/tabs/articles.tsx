@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import ArticlesList from "./list.articles"
 import ArticlesForm from "./editing.articles"
-import { ArticleItem, Score } from "@/app/articles/types"
+import { ArticleContentDoc, ArticleItem, Score } from "@/app/articles/types"
 
 export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
   apiBaseUrl: string
@@ -24,7 +24,13 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
   useEffect(load, [])
 
   function newForm() {
-    setEditing({ title: '', scores: [], banner: null, summary: '', content: '' })
+    setEditing({
+      title: '',
+      scores: [],
+      banner: null,
+      summary: '',
+      content: { default: 'en', locales: { en: '' } },
+    })
     setEditId(null)
   }
 
@@ -39,7 +45,8 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
         banner: full.banner,
         summary: full.summary || '',
         tags: full.tags,
-        content: full.content || '',
+        content: full.content,
+        default_locale: full.default_locale,
       })
       setEditId(full.id)
     } catch (e: any) {
@@ -52,7 +59,14 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
     setEditId(null)
   }
 
-  async function save(data: { title: string; scores: Score[]; banner: string | null; summary: string | null; content: string | null; tags?: string[] }) {
+  async function save(data: {
+    title: string
+    scores: Score[]
+    banner: string | null
+    summary: string | null
+    content: ArticleContentDoc
+    tags?: string[]
+  }) {
     try {
       const method = editId ? 'PATCH' : 'POST'
       const url = editId ? `${apiBaseUrl}/articles/${editId}` : `${apiBaseUrl}/articles`
@@ -94,7 +108,8 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
           banner: editing.banner ?? null,
           summary: editing.summary ?? '',
           tags: editing.tags,
-          content: editing.content ?? '',
+          content: editing.content ?? { default: 'en', locales: { en: '' } },
+          default_locale: editing.default_locale,
         }}
         onSave={save}
         onCancel={cancelEdit}

@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -39,14 +40,54 @@ func markdownPlainText(content string) string {
 	return strings.TrimSpace(s)
 }
 
+type articleContentDoc struct {
+	Default string            `json:"default"`
+	Locales map[string]string `json:"locales"`
+}
+
+func (d *articleContentDoc) UnmarshalJSON(data []byte) error {
+	var aux struct {
+		Default string                     `json:"default"`
+		Locales map[string]json.RawMessage `json:"locales"`
+	}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	d.Default = aux.Default
+	d.Locales = make(map[string]string, len(aux.Locales))
+	for k, v := range aux.Locales {
+		text := ""
+		if len(v) > 0 && v[0] == '"' {
+			_ = json.Unmarshal(v, &text)
+		} else {
+			var obj struct {
+				Body    *string `json:"body"`
+				Content *string `json:"content"`
+			}
+			if json.Unmarshal(v, &obj) == nil {
+				if obj.Body != nil {
+					text = *obj.Body
+				} else if obj.Content != nil {
+					text = *obj.Content
+				}
+			}
+		}
+		d.Locales[k] = text
+	}
+	return nil
+}
+
 type articleRow struct {
 	ID                 int             `json:"id"`
 	Title              string          `json:"title"`
 	Scores             json.RawMessage `json:"scores"`
 	Banner             *string         `json:"banner"`
 	Summary            *string         `json:"summary"`
-	Content            *string         `json:"content"`
+	ContentRaw         *string         `json:"-" db:"content"`
+	Content            json.RawMessage `json:"content" db:"-"`
 	Tags               []string        `json:"tags"`
+	DefaultLocale      string          `json:"default_locale" db:"-"`
+	AvailableLocales   []string        `json:"available_locales" db:"-"`
 	WordCount          int             `json:"word_count" db:"-"`
 	ReadingTimeSeconds int             `json:"reading_time_seconds" db:"-"`
 	CreatedAt          time.Time       `json:"created_at"`
@@ -54,32 +95,61 @@ type articleRow struct {
 }
 
 type articleBody struct {
-	Title   *string          `json:"title"`
-	Scores  []map[string]any `json:"scores"`
-	Banner  *string          `json:"banner"`
-	Summary *string          `json:"summary"`
-	Content *string          `json:"content"`
-	Tags    []string         `json:"tags"`
+	Title         *string         `json:"title"`
+	Scores        []map[string]any `json:"scores"`
+	Banner        *string         `json:"banner"`
+	Summary       *string         `json:"summary"`
+	Content       json.RawMessage `json:"content"`
+	Tags          []string        `json:"tags"`
+	DefaultLocale *string         `json:"default_locale"`
 }
 
-func articleTextStats(content *string) (wordCount, readingSeconds int) {
-	if content == nil {
-		return 0, 0
+func parseArticleContent(raw *string) articleContentDoc {
+	if raw == nil || strings.TrimSpace(*raw) == "" {
+		return articleContentDoc{Default: "en", Locales: map[string]string{}}
 	}
-	plain := markdownPlainText(*content)
-	if plain == "" {
-		return 0, 0
+	trimmed := strings.TrimSpace(*raw)
+	if strings.HasPrefix(trimmed, "{") {
+		var doc articleContentDoc
+		if json.Unmarshal([]byte(trimmed), &doc) == nil && len(doc.Locales) > 0 {
+			if doc.Default == "" {
+				for k := range doc.Locales {
+					doc.Default = k
+					break
+				}
+			}
+			if doc.Locales == nil {
+				doc.Locales = map[string]string{}
+			}
+			return doc
+		}
 	}
-	wordCount = len(strings.Fields(plain))
-	if wordCount == 0 {
-		return 0, 0
-	}
-	readingSeconds = (wordCount*60 + articleWordsPerMinute - 1) / articleWordsPerMinute
-	return wordCount, readingSeconds
+	return articleContentDoc{Default: "en", Locales: map[string]string{"en": trimmed}}
 }
 
-func enrichArticle(item *articleRow) {
-	item.WordCount, item.ReadingTimeSeconds = articleTextStats(item.Content)
+func prepareArticle(item *articleRow) {
+	doc := parseArticleContent(item.ContentRaw)
+	if doc.Default == "" {
+		doc.Default = "en"
+	}
+	keys := make([]string, 0, len(doc.Locales))
+	for k := range doc.Locales {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	item.DefaultLocale = doc.Default
+	item.AvailableLocales = keys
+	item.Content, _ = json.Marshal(doc)
+
+	body := doc.Locales[doc.Default]
+	if body == "" && len(keys) > 0 {
+		body = doc.Locales[keys[0]]
+	}
+	plain := markdownPlainText(body)
+	item.WordCount = len(strings.Fields(plain))
+	if item.WordCount > 0 {
+		item.ReadingTimeSeconds = (item.WordCount*60 + articleWordsPerMinute - 1) / articleWordsPerMinute
+	}
 }
 
 func ArticlesList(w http.ResponseWriter, r *http.Request) {
@@ -107,7 +177,7 @@ func ArticlesList(w http.ResponseWriter, r *http.Request) {
 		items = []articleRow{}
 	}
 	for i := range items {
-		enrichArticle(&items[i])
+		prepareArticle(&items[i])
 		if short {
 			items[i].Content = nil
 		}
@@ -137,7 +207,7 @@ func ArticlesGet(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	enrichArticle(&item)
+	prepareArticle(&item)
 	httputil.OK(w, map[string]any{"ok": true, "item": item})
 }
 
@@ -161,11 +231,36 @@ func ArticlesCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	scoresJSON, _ := json.Marshal(scores)
 
+	doc := articleContentDoc{Default: "en", Locales: map[string]string{}}
+	if body.DefaultLocale != nil && strings.TrimSpace(*body.DefaultLocale) != "" {
+		doc.Default = strings.TrimSpace(*body.DefaultLocale)
+	}
+	if len(body.Content) > 0 {
+		if body.Content[0] == '"' {
+			var md string
+			if json.Unmarshal(body.Content, &md) == nil {
+				doc.Locales[doc.Default] = md
+			}
+		} else {
+			var incoming articleContentDoc
+			if json.Unmarshal(body.Content, &incoming) == nil {
+				if incoming.Default != "" {
+					doc.Default = incoming.Default
+				}
+				doc.Locales = incoming.Locales
+			}
+		}
+	}
+	if len(doc.Locales) == 0 {
+		doc.Locales[doc.Default] = ""
+	}
+	contentStored, _ := json.Marshal(doc)
+
 	rows, err := db.Query(r.Context(),
 		`INSERT INTO articles (title, scores, banner, summary, content, tags)
 		 VALUES ($1, $2, $3, $4, $5, $6)
 		 RETURNING id, title, scores, banner, summary, content, created_at, updated_at, tags`,
-		*body.Title, scoresJSON, banner, body.Summary, body.Content, body.Tags)
+		*body.Title, scoresJSON, banner, body.Summary, string(contentStored), body.Tags)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
@@ -175,7 +270,7 @@ func ArticlesCreate(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	enrichArticle(&saved)
+	prepareArticle(&saved)
 	httputil.OK(w, map[string]any{"ok": true, "saved": saved})
 }
 
@@ -208,6 +303,42 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	doc := parseArticleContent(cur.ContentRaw)
+	if body.DefaultLocale != nil && strings.TrimSpace(*body.DefaultLocale) != "" {
+		doc.Default = strings.TrimSpace(*body.DefaultLocale)
+	}
+	if len(body.Content) > 0 {
+		if body.Content[0] == '"' {
+			var md string
+			if json.Unmarshal(body.Content, &md) == nil {
+				if doc.Locales == nil {
+					doc.Locales = map[string]string{}
+				}
+				doc.Locales[doc.Default] = md
+			}
+		} else {
+			var incoming articleContentDoc
+			if json.Unmarshal(body.Content, &incoming) == nil && len(incoming.Locales) > 0 {
+				if incoming.Default != "" {
+					doc.Default = incoming.Default
+				}
+				if doc.Locales == nil {
+					doc.Locales = map[string]string{}
+				}
+				for k, text := range incoming.Locales {
+					doc.Locales[k] = text
+				}
+			}
+		}
+	}
+	if doc.Default == "" {
+		doc.Default = "en"
+	}
+	if doc.Locales == nil {
+		doc.Locales = map[string]string{}
+	}
+	contentStored, _ := json.Marshal(doc)
+
 	title := cur.Title
 	if body.Title != nil {
 		title = *body.Title
@@ -228,10 +359,6 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 	if body.Summary != nil {
 		summary = body.Summary
 	}
-	content := cur.Content
-	if body.Content != nil {
-		content = body.Content
-	}
 	tags := cur.Tags
 	if body.Tags != nil {
 		tags = body.Tags
@@ -241,7 +368,7 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 		`UPDATE articles SET title = $1, scores = $2, banner = $3, summary = $4, content = $5, updated_at = NOW(), tags = $7
 		 WHERE id = $6
 		 RETURNING id, title, scores, banner, summary, content, created_at, updated_at, tags`,
-		title, scoresJSON, banner, summary, content, id, tags)
+		title, scoresJSON, banner, summary, string(contentStored), id, tags)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
@@ -251,7 +378,7 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	enrichArticle(&saved)
+	prepareArticle(&saved)
 	httputil.OK(w, map[string]any{"ok": true, "saved": saved})
 }
 

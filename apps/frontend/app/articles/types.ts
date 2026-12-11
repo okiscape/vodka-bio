@@ -5,13 +5,20 @@ export interface Score {
   max?: number
 }
 
+export interface ArticleContentDoc {
+  default: string
+  locales: Record<string, string>
+}
+
 export interface ArticleItem {
   id: number
   title: string
   scores: Score[]
   banner: string | null
 	summary: string | null
-  content?: string
+  content?: ArticleContentDoc | string
+  available_locales?: string[]
+  default_locale?: string
   created_at: string
 	updated_at: string
   tags?: string[]

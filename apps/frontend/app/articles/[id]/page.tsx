@@ -4,8 +4,10 @@ import { redirect } from 'next/navigation'
 import './article.css'
 import { Montserrat } from 'next/font/google'
 import { isRecent } from '../funcs'
+import { articleLocaleKeys, resolveArticleBody } from '../content-doc'
 import { ArticleItem } from '../types'
 import ArticleMarkdown from '@/lib/articleMarkdown/ArticleMarkdown'
+import ArticleLocaleSelect from './article-locale-input'
 
 export const dynamic = 'force-dynamic'
 
@@ -49,12 +51,21 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ loc?: string }>
+}) {
   const { id } = await params
+  const { loc } = await searchParams
   const res = await fetch(`${process.env.API_BASEURL}/articles/${id}`)
   if (!res.ok) return redirect("/404")
   const data = await res.json() as { item: ArticleItem }
   const item = data.item
+  const localeKeys = articleLocaleKeys(item)
+  const { locale, body } = resolveArticleBody(item, loc)
 
   return (
     <div className="article-page">
@@ -62,10 +73,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         &lt;- back to articles
       </Link>
       <div className="article">
-        {item.content && (
-          <ArticleMarkdown source={item.content} className={`content ${montserrat.className}`} />
+        {body && (
+          <ArticleMarkdown source={body} className={`content ${montserrat.className}`} />
         )}
         <div className="meta">
+          <ArticleLocaleSelect locales={localeKeys} active={locale} />
           {item.banner && (
             <img
               src={item.banner}

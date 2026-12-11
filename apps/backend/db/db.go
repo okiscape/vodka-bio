@@ -70,6 +70,42 @@ func Init(ctx context.Context) error {
 		END $$`,
 		`ALTER TABLE articles ADD COLUMN IF NOT EXISTS summary TEXT`,
 		`ALTER TABLE articles ADD COLUMN IF NOT EXISTS tags TEXT[]`,
+		`UPDATE articles
+		SET content = (
+			SELECT jsonb_build_object(
+				'default', COALESCE(NULLIF(btrim(content::jsonb->>'default'), ''), 'en'),
+				'locales', COALESCE(
+					(
+						SELECT jsonb_object_agg(
+							e.key,
+							COALESCE(
+								NULLIF(e.value->>'body', ''),
+								NULLIF(e.value->>'content', ''),
+								CASE WHEN jsonb_typeof(e.value) = 'string' THEN e.value #>> '{}' ELSE '' END
+							)
+						)
+						FROM jsonb_each(content::jsonb->'locales') AS e
+					),
+					'{}'::jsonb
+				)
+			)::text
+		)
+		WHERE content IS NOT NULL
+		AND btrim(content) <> ''
+		AND left(btrim(content), 1) = '{'
+		AND (content::jsonb ? 'locales')
+		AND EXISTS (
+			SELECT 1 FROM jsonb_each(content::jsonb->'locales') AS e
+			WHERE jsonb_typeof(e.value) = 'object'
+		)`,
+		`UPDATE articles
+		SET content = jsonb_build_object(
+			'default', 'en',
+			'locales', jsonb_build_object('en', content)
+		)::text
+		WHERE content IS NOT NULL
+		AND btrim(content) <> ''
+		AND (left(btrim(content), 1) <> '{' OR NOT (content::jsonb ? 'locales'))`,
 		`CREATE TABLE IF NOT EXISTS site_info (
 			id INTEGER PRIMARY KEY DEFAULT 1,
 			about JSONB NOT NULL DEFAULT '{}'::jsonb,
