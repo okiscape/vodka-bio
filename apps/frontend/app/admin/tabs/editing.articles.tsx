@@ -1,10 +1,11 @@
 'use client'
 
 import { Montserrat } from "next/font/google"
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { parseArticleContent } from "@/app/articles/content-doc"
 import { ArticleContentDoc, ArticleItem } from "@/app/articles/types"
 import ArticleMarkdown from "@/lib/articleMarkdown/ArticleMarkdown"
+import "./editing.articles.css"
 
 const montserrat = Montserrat({
   weight: '400',
@@ -36,6 +37,36 @@ function localesForForm(item: Pick<ArticleItem, 'content' | 'default_locale'>): 
 } {
   const doc = parseArticleContent(item as ArticleItem)
   return { defaultLocale: doc.default, locales: { ...doc.locales } }
+}
+
+function AutoGrowTextarea({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [value])
+
+  return (
+    <textarea
+      ref={ref}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      className="article-content-editor font-mono text-sm"
+      placeholder={placeholder}
+      rows={1}
+    />
+  )
 }
 
 export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
@@ -135,64 +166,85 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
   }
 
   return (
-    <div className="w-full max-w-3xl flex flex-col gap-6">
-      <p className="text-xl">{editId ? 'edit article' : 'new article'}</p>
-
-      <div className="flex flex-col gap-2">
-        <span className="text-xs opacity-40">content locales (markdown only)</span>
-        <div className="flex flex-wrap items-center gap-2">
-          {Object.keys(locales).sort().map((code) => (
-            <button
-              key={code}
-              type="button"
-              onClick={() => switchLocale(code)}
-              className={`text-xs px-2 py-1 border ${activeLocale === code ? 'opacity-100 border-yellow-400 text-yellow-400' : 'opacity-40 border-current'}`}
-            >
-              {code.toUpperCase()}
-              {defaultLocale === code ? ' *' : ''}
-            </button>
-          ))}
-          <input
-            value={newLocaleCode}
-            onChange={e => setNewLocaleCode(e.target.value)}
-            placeholder="ru"
-            className="text-xs w-14 px-1"
-          />
-          <button type="button" onClick={addLocale} className="text-xs opacity-40 hover:opacity-100">+ locale</button>
-          {activeLocale !== defaultLocale && (
-            <>
-              <button type="button" onClick={() => setDefaultLocale(activeLocale)} className="text-xs opacity-40 hover:opacity-100">
-                set as default
-              </button>
-              <button type="button" onClick={removeLocale} className="text-xs opacity-40 hover:opacity-100">
-                remove locale
-              </button>
-            </>
-          )}
-        </div>
-      </div>
+    <div className="article-editor-page">
+      <p className="heading">{editId ? 'edit article' : 'new article'}</p>
 
       <div className="article-editor">
-        <div className="flex flex-col min-w-80">
+        <div className="content">
+          <div className="content-toolbar">
+            <span className="text-xs opacity-40">content (markdown)</span>
+            <button onClick={() => setContentPreview(!contentPreview)}
+              className="text-xs opacity-40 hover:opacity-100">
+              {contentPreview ? 'edit' : 'preview'}
+            </button>
+          </div>
+          {contentPreview ? (
+            <div className={`article-content-preview ${montserrat.className}`}>
+              <ArticleMarkdown source={body} />
+            </div>
+          ) : (
+            <AutoGrowTextarea
+              value={body}
+              onChange={setBody}
+              placeholder={"# heading\n**bold** *italic* ++underline++ ~~strike~~ `inline code`\n> quote\n- list item"}
+            />
+          )}
+        </div>
+
+        <div className="meta">
+          <div className="locales">
+            <span className="text-xs opacity-40">content locales (markdown only)</span>
+            <div className="locale-row">
+              {Object.keys(locales).sort().map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => switchLocale(code)}
+                  className={`text-xs px-2 py-1 border ${activeLocale === code ? 'opacity-100 border-yellow-400 text-yellow-400' : 'opacity-40 border-current'}`}
+                >
+                  {code.toUpperCase()}
+                  {defaultLocale === code ? ' *' : ''}
+                </button>
+              ))}
+              <input
+                value={newLocaleCode}
+                onChange={e => setNewLocaleCode(e.target.value)}
+                placeholder="ru"
+                className="text-xs w-14 px-1"
+              />
+              <button type="button" onClick={addLocale} className="text-xs opacity-40 hover:opacity-100">+ locale</button>
+              {activeLocale !== defaultLocale && (
+                <>
+                  <button type="button" onClick={() => setDefaultLocale(activeLocale)} className="text-xs opacity-40 hover:opacity-100">
+                    set as default
+                  </button>
+                  <button type="button" onClick={removeLocale} className="text-xs opacity-40 hover:opacity-100">
+                    remove locale
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
           {banner && (
-            <img src={banner} className="w-full h-48 object-cover" />
+            <img src={banner} className="banner" />
           )}
 
           <input value={title} onChange={e => setTitle(e.target.value)}
-            className="admin-h1 font-bold px-0"
+            className="title"
             placeholder="title" />
 
           <input placeholder="banner image URL" value={banner} title="banner image URL" onChange={e => setBanner(e.target.value)}
-            className="text-sm px-0" />
+            className="field" />
 
           <input placeholder="summary" value={summary} title="summary" onChange={e => setSummary(e.target.value)}
-            className="text-sm px-0 opacity-60" />
+            className="field muted" />
 
           <input placeholder="tags(divide by space)" value={tags} title="tags(divide by space)" onChange={e => setTags(e.target.value)}
-            className="text-sm px-0 opacity-60" />
+            className="field muted" />
 
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
+          <div className="scores">
+            <div className="scores-head">
               <span className="text-xs opacity-40">scores</span>
               <button onClick={addScore}
                 className="text-xs opacity-40 hover:opacity-100">+ add score</button>
@@ -224,27 +276,9 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
             ))}
           </div>
         </div>
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs opacity-40">content (markdown)</span>
-            <button onClick={() => setContentPreview(!contentPreview)}
-              className="text-xs opacity-40 hover:opacity-100">
-              {contentPreview ? 'edit' : 'preview'}
-            </button>
-          </div>
-          {contentPreview ? (
-            <div className={`article-content-preview ${montserrat.className}`}>
-              <ArticleMarkdown source={body} />
-            </div>
-          ) : (
-            <textarea value={body} onChange={e => setBody(e.target.value)}
-              className="article-content-editor font-mono overflow-visible resize-y text-sm px-0"
-              placeholder={"# heading\n**bold** *italic* ++underline++ ~~strike~~ `inline code`\n> quote\n- list item"} />
-          )}
-        </div>
       </div>
 
-      <div className="flex gap-4 pt-2">
+      <div className="article-editor-actions">
         <button onClick={handleSave}
           className="text-sm">{editId ? 'update' : 'create'}</button>
         <button onClick={onCancel}

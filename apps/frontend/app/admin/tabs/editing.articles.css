@@ -1,0 +1,157 @@
+.article-editor-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1300px;
+  gap: 1.5rem;
+}
+
+.article-editor-page > .heading {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.article-editor {
+  width: 100%;
+  padding: 0 0 2rem;
+}
+
+.article-editor > .meta {
+  width: 24rem;
+}
+
+.article-editor > .meta > .locales {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.75rem;
+}
+
+.article-editor > .meta > .locales > .locale-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.article-editor > .meta > .banner {
+  width: 100%;
+  height: 16rem;
+  object-fit: cover;
+  margin-bottom: 1.5rem;
+}
+
+.article-editor > .meta > .title {
+  width: 100%;
+  font-size: 3rem;
+  line-height: 1;
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.article-editor > .meta > .field {
+  width: 100%;
+  font-size: 0.875rem;
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.article-editor > .meta > .field.muted {
+  opacity: 0.6;
+}
+
+.article-editor > .meta > .scores {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.article-editor > .meta > .scores > .scores-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.article-editor > .meta > .scores .score-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.article-editor > .content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.article-editor > .content > .content-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.article-editor .article-content-preview {
+  width: 100%;
+  min-height: 16rem;
+}
+
+.article-editor .article-content-editor {
+  display: block;
+  width: 100%;
+  min-height: 16rem;
+  padding: 0;
+  resize: none;
+  overflow: hidden;
+}
+
+.article-editor-actions {
+  display: flex;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .article-editor {
+    display: flex;
+    gap: 3rem;
+  }
+
+  .article-editor > .meta {
+    position: sticky;
+    top: 5rem;
+    align-self: flex-start;
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+
+  .article-editor > .meta > .scores .score-row {
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .article-editor {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .article-editor > .meta {
+    order: -1;
+    width: 100%;
+    margin-bottom: 2rem;
+  }
+
+  .article-editor > .meta > .banner {
+    height: 12rem;
+  }
+
+  .article-editor > .meta > .title {
+    font-size: 2rem;
+  }
+}

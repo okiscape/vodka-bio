@@ -117,7 +117,7 @@ export default function AdminPanel({ apiBaseUrl }: Props) {
   }
 
   return (
-    <div className="flex flex-col items-center w-full max-w-5xl self-center admin-shell">
+    <div className="flex flex-col items-center w-full self-center admin-shell">
       <div className="w-full flex items-center justify-between gap-3 mb-6">
         <p className="text-2xl">admin panel</p>
         <button className="text-xs opacity-40 hover:opacity-100 shrink-0" onClick={clearToken}>logout</button>

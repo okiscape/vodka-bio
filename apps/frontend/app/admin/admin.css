@@ -13,6 +13,11 @@
 
 .admin-shell {
 	padding-top: 2.5rem;
+	max-width: 64rem;
+}
+
+.admin-shell:has(.article-editor-page) {
+	max-width: 1300px;
 }
 
 .admin-tabs {
@@ -57,30 +62,6 @@
 	display: grid;
 	grid-template-columns: 1fr;
 	gap: 0.75rem;
-}
-
-.article-editor {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	gap: 2rem;
-}
-
-.score-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem;
-}
-
-.article-content-preview {
-	width: 100%;
-	min-height: 8rem;
-}
-
-.article-content-editor {
-	width: 100%;
-	min-height: 10rem;
 }
 
 .link-row {
@@ -134,10 +115,6 @@
 		min-height: 16rem;
 	}
 
-	.score-row {
-		gap: 0.75rem;
-	}
-
 	.link-row {
 		flex-direction: row;
 		align-items: center;
@@ -168,27 +145,12 @@
 	}
 
 	.admin-grid-list {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }
 
 @media (min-width: 1024px) {
 	.admin-grid-gallery {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
-
-	.article-editor {
-		flex-direction: row;
-		gap: 4rem;
-		min-height: 24rem;
-	}
-
-	.article-content-preview {
-		width: 42.5rem;
-	}
-
-	.article-content-editor {
-		width: 42.5rem;
-		min-height: 16rem;
 	}
 }
