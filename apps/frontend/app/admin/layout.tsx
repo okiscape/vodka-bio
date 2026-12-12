@@ -6,6 +6,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pageTitle = process.env.NODE_ENV == "development" ? "[dev] okiscape" : "okiscape"
   return (
     <html
       lang="en"
@@ -13,7 +14,7 @@ export default function RootLayout({
 		suppressHydrationWarning
 		>
 			<head>
-				<title>okiscape: admin</title>
+        <title>{ pageTitle }</title>
 			</head>
     <body>
      <Header/>

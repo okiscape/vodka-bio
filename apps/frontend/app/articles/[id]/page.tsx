@@ -33,8 +33,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const description = item.summary || `article by okiscape`
   const imgUrl = item.banner
 
+  const pageTitle = process.env.NODE_ENV == "development" ? "[dev] okiscape" : "okiscape"
+
   return {
-    title: "okiscape: " + title,
+    title: `${pageTitle}: ` + title,
 		description,
     openGraph: {
       title: "okiscape: " + title,

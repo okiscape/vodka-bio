@@ -5,6 +5,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pageTitle = process.env.NODE_ENV == "development" ? "[dev] okiscape" : "okiscape"
   return (
     <html
       lang="en"
@@ -12,7 +13,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
     <head>
-     <title>okiscape</title>
+     <title>{ pageTitle }</title>
      <link rel="icon" href="/icon.png" />
      <meta name="og:title" content="okiscape" />
      <meta name="og:description" content="hello! this is my personal website" />

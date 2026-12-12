@@ -10,6 +10,7 @@
  "scripts": {
   "dev": "turbo run dev --filter=!.",
   "build": "turbo run build",
+  "start": "turbo run start --filter=!.",
   "lint": "turbo run lint"
  },
  "devDependencies": {
