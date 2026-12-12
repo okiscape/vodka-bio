@@ -8,6 +8,7 @@ import { articleLocaleKeys, resolveArticleBody } from '../content-doc'
 import { ArticleItem } from '../types'
 import ArticleMarkdown from '@/lib/articleMarkdown/ArticleMarkdown'
 import ArticleLocaleSelect from './article-locale-input'
+import ArticleHeadingMap from './article-heading-map'
 
 export const dynamic = 'force-dynamic'
 
@@ -119,6 +120,7 @@ export default async function Page({
           )}
           <p className="dates">Words: {words}</p>
           <p className="dates">Estimated reading: ~{readMin} minutes (120wpm)</p>
+          <ArticleHeadingMap contentKey={locale} />
         </div>
       </div>
     </div>
