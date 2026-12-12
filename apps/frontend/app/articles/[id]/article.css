@@ -114,6 +114,7 @@
         margin-top: 1rem;
         font-size: 0.75rem;
         line-height: 1.35;
+        @media(max-width: 900px) {display: none}
 
         > .heading-map-item {
           opacity: 0.6;
