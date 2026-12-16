@@ -38,6 +38,7 @@ func TestLiveAPI(t *testing.T) {
 		"/articles",
 		"/articles?short",
 		"/last_update",
+		"/scrobbles/nowplaying",
 	}
 
 	skipLastUpdate := os.Getenv("SMOKE_SKIP_LAST_UPDATE") == "1"

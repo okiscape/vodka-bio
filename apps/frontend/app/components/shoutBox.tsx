@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import './shoutBox.css'
-import { Montserrat } from "next/font/google"
 
 type Shout = {
   id: number

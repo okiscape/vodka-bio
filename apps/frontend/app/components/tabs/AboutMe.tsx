@@ -2,6 +2,7 @@
 
 import { Montserrat } from 'next/font/google'
 import { useEffect, useState } from 'react'
+import ScrobbleLiveActivity from "../liveActivity"
 import './AboutMe.css'
 
 const montserrat = Montserrat({
@@ -49,8 +50,9 @@ export default function AboutMe({ apiBaseUrl }: Props) {
               {link.name}
             </a>
           ))}
+        </div>
       </div>
-      </div>
+      <ScrobbleLiveActivity apiBaseUrl={apiBaseUrl} />
     </div>
   )
 }

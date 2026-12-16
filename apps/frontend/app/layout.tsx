@@ -1,3 +1,5 @@
+import Header from "./components/header";
+import UmamiScript from "./components/umamiScript";
 import "./globals.css";
 
 export default function RootLayout({
@@ -22,7 +24,11 @@ export default function RootLayout({
      <meta name="twitter:title" content="okiscape" />
      <meta name="twitter:description" content="fullstack developer & digital warrior" />
     </head>
-    {children}
+    <body>
+     <Header/>
+     {children}
+     <UmamiScript domain={process.env.DOMAIN ?? ''} website_id={process.env.UMAMI_WEBSITE_ID ?? ''} />
+    </body>
    </html>
   );
 }

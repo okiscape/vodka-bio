@@ -6,10 +6,8 @@ import { redirect } from "next/navigation";
 
 import TabSelector from "./components/tabSelector"
 import Banners from "./components/banners"
-import Header from "./components/header";
 import ShoutBox from "./components/shoutBox";
 import Features from "./components/featuresDisplay"
-import UmamiScript from "./components/umamiScript";
 import Otoring from "./components/otoring";
 import Donates from "./components/donates";
 import Facts from "./components/facts";
@@ -46,8 +44,7 @@ async function App() {
   const apiBaseUrl = process.env.API_BASEURL ?? ""
 
   return (
-    <body className={montserratUnderline.className}>
-      <Header/>
+    <div className={montserratUnderline.className + " main-page"}>
       <div className="hero">
         <div className="content">
           <video src="/videos/spinning.mkv" autoPlay loop className="spinningvideo" />
@@ -71,9 +68,7 @@ async function App() {
       <ShoutBox apiBaseUrl={apiBaseUrl} />
 
       <Banners apiBaseUrl={apiBaseUrl} />
-
-      <UmamiScript domain={process.env.DOMAIN ?? ''} website_id={process.env.UMAMI_WEBSITE_ID ?? ''} />
-    </body>
+    </div>
   );
 }
 export default App;

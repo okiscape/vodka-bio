@@ -89,6 +89,9 @@ func main() {
 	mux.HandleFunc("PATCH /api/donates/{id}", routes.DonatesPatch)
 	mux.HandleFunc("DELETE /api/donates/{id}", routes.DonatesDelete)
 
+	mux.HandleFunc("GET /api/scrobbles/nowplaying", routes.ScrobblesNowPlaying(cfg))
+	mux.HandleFunc("GET /api/scrobbles/recents", routes.ScrobblesRecents(cfg))
+
 	handler := middleware.Recover(
 		middleware.Logging(
 			middleware.CORS(cfg)(

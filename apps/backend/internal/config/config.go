@@ -28,6 +28,8 @@ type Config struct {
 	GitHubFrontendContainerName string
 	GitHubBackendContainerName  string
 
+	ListenBrainzUsername string
+
 	ShoutCooldownMS int64
 
 	ShutdownTimeout time.Duration
@@ -64,6 +66,8 @@ func Load() Config {
 		GitHubUsername:              os.Getenv("GITHUB_USERNAME"),
 		GitHubFrontendContainerName: os.Getenv("GITHUB_FRONTEND_CONTAINER_NAME"),
 		GitHubBackendContainerName:  os.Getenv("GITHUB_BACKEND_CONTAINER_NAME"),
+
+		ListenBrainzUsername: os.Getenv("LISTENBRAINZ_USERNAME"),
 
 		ShoutCooldownMS: shoutCooldown,
 

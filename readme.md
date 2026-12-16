@@ -12,3 +12,4 @@
 8. otoring webring
 9. projects display
 10. donates display & qr code generation
+11. listenbrainz now playing
