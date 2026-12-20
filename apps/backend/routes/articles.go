@@ -215,6 +215,16 @@ func presentArticle(item *articleRow, reveal bool) {
 	}
 }
 
+func hidePrivateMeta(item *articleRow) {
+	if !item.Private {
+		return
+	}
+	item.Summary = nil
+	item.Scores = json.RawMessage("[]")
+	item.WordCount = 0
+	item.ReadingTimeSeconds = 0
+}
+
 func isAdminRequest(r *http.Request) bool {
 	return auth.BearerMatchesAdmin(r.Header.Get("Authorization"), os.Getenv("ADMIN_TOKEN"))
 }
@@ -389,7 +399,11 @@ func ArticlesGet(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	presentArticle(&item, isAdminRequest(r))
+	reveal := isAdminRequest(r)
+	presentArticle(&item, reveal)
+	if item.Private && !reveal {
+		hidePrivateMeta(&item)
+	}
 	httputil.OK(w, map[string]any{"ok": true, "item": item})
 }
 

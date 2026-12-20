@@ -1,11 +1,10 @@
 'use client'
 
 import { FormEvent, useState } from 'react'
-import { articleLocaleKeys, resolveArticleBody } from '../content-doc'
+import { resolveArticleBody } from '../content-doc'
 import { ArticleAccessField, ArticleItem } from '../types'
 import ArticleMarkdown from '@/lib/articleMarkdown/ArticleMarkdown'
-import ArticleHeadingMap from './article-heading-map'
-import ArticleLocaleSelect from './article-locale-input'
+import ArticleMeta from './article-meta'
 
 export default function ArticleGate({
   apiBaseUrl,
@@ -13,12 +12,14 @@ export default function ArticleGate({
   fields,
   loc,
   className,
+  preview,
 }: {
   apiBaseUrl: string
   articleId: string
   fields: ArticleAccessField[]
   loc?: string
   className: string
+  preview: ArticleItem
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [item, setItem] = useState<ArticleItem | null>(null)
@@ -44,9 +45,8 @@ export default function ArticleGate({
       }
       const next = data.item as ArticleItem
       setItem(next)
-      const keys = articleLocaleKeys(next)
       const resolved = resolveArticleBody(next, locale || loc)
-      setLocale(resolved.locale || keys[0] || 'en')
+      setLocale(resolved.locale)
     } catch {
       setError('unavailable')
     } finally {
@@ -56,34 +56,36 @@ export default function ArticleGate({
 
   if (!item) {
     return (
-      <form className="article-gate" onSubmit={submit} autoComplete="off">
-        <img src="/private-article-banner.gif" className='banner'/>
-        <p className="title">this article is private</p>
-        <p className="sub">enter data to access it</p>
-        {fields.map((f) => (
-          <label key={f.id} className="field">
-            <input
-              type="password"
-              name={f.id}
-              placeholder={f.hint || 'password'}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              value={answers[f.id] ?? ''}
-              onChange={(e) => setAnswers((prev) => ({ ...prev, [f.id]: e.target.value }))}
-            />
-          </label>
-        ))}
-        {error && <p className="error">{error}</p>}
-        <button type="submit" disabled={busy}>
-          unlock
-        </button>
-      </form>
+      <>
+        <form className="article-gate" onSubmit={submit} autoComplete="off">
+          <img src="/private-article-banner.gif" className="banner" alt="" />
+          <p className="title">this article is private</p>
+          <p className="sub">enter data to access it</p>
+          {fields.map((f) => (
+            <label key={f.id} className="field">
+              <input
+                type="password"
+                name={f.id}
+                placeholder={f.hint || 'password'}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                value={answers[f.id] ?? ''}
+                onChange={(e) => setAnswers((prev) => ({ ...prev, [f.id]: e.target.value }))}
+              />
+            </label>
+          ))}
+          {error && <p className="error">{error}</p>}
+          <button type="submit" disabled={busy}>
+            unlock
+          </button>
+        </form>
+        <ArticleMeta item={preview} locale="" className={className} locked />
+      </>
     )
   }
 
-  const localeKeys = articleLocaleKeys(item)
   const { body } = resolveArticleBody(item, locale)
   const words = body
     ? body.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length
@@ -98,16 +100,18 @@ export default function ArticleGate({
   }
 
   return (
-    <div className="article-unlocked">
+    <>
       {body && (
         <ArticleMarkdown source={body} className={`content ${className}`} />
       )}
-      <div className="unlocked-meta">
-        <ArticleLocaleSelect locales={localeKeys} active={locale} onChange={changeLocale} />
-        <p className="dates">Words: {words}</p>
-        <p className="dates">Estimated reading: ~{readMin} minutes (120wpm)</p>
-        <ArticleHeadingMap contentKey={locale} />
-      </div>
-    </div>
+      <ArticleMeta
+        item={item}
+        locale={locale}
+        className={className}
+        words={words}
+        readMin={readMin}
+        onLocaleChange={changeLocale}
+      />
+    </>
   )
 }

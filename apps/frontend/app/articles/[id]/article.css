@@ -144,16 +144,12 @@
       min-width: 0;
     }
 
-    > .article-gate,
-    > .article-unlocked {
-      flex: 1;
-      min-width: 0;
-    }
-
     > .article-gate {
       display: flex;
+      flex: 1;
       flex-direction: column;
       gap: 0.75rem;
+      min-width: 0;
       max-width: 28rem;
 
       > .banner {
@@ -202,11 +198,6 @@
       }
     }
 
-    > .article-unlocked > .unlocked-meta {
-      margin-top: 1.5rem;
-      font-size: 0.75rem;
-      opacity: 0.6;
-    }
   }
 }
 
