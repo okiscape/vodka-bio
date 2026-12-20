@@ -153,12 +153,6 @@
 
   .articles-page > .content > .filters {
     width: 100%;
-    position: sticky;
-    top: 4rem;
-    z-index: 10;
-    background: #000;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .articles-grid {
