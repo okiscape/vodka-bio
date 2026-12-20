@@ -3,7 +3,7 @@
 import { Montserrat } from "next/font/google"
 import { useLayoutEffect, useRef, useState } from "react"
 import { parseArticleContent } from "@/app/articles/content-doc"
-import { ArticleContentDoc, ArticleItem } from "@/app/articles/types"
+import { ArticleAccessField, ArticleContentDoc, ArticleItem } from "@/app/articles/types"
 import ArticleMarkdown from "@/lib/articleMarkdown/ArticleMarkdown"
 import "./editing.articles.css"
 
@@ -71,7 +71,7 @@ function AutoGrowTextarea({
 
 export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
   editId: number | null
-	initial: Pick<ArticleItem, 'title' | 'banner' | 'summary' | 'content' | 'default_locale' | 'tags'> & {
+	initial: Pick<ArticleItem, 'title' | 'banner' | 'summary' | 'content' | 'default_locale' | 'tags' | 'access'> & {
     scores: Score[]
   }
 	onSave: (data: {
@@ -81,6 +81,7 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
     summary: string | null
     content: ArticleContentDoc
     tags?: string[]
+    access: { id: string; hint: string; case_sensitive: boolean; secrets: string[] }[]
   }) => Promise<void>
   onCancel: () => void
 }) {
@@ -98,6 +99,9 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
   const [body, setBody] = useState(seeded.locales[seeded.defaultLocale] ?? '')
   const [contentPreview, setContentPreview] = useState(false)
   const [newLocaleCode, setNewLocaleCode] = useState('')
+  const [access, setAccess] = useState<(ArticleAccessField & { secrets: string })[]>(
+    (initial.access ?? []).map((f) => ({ ...f, secrets: '' })),
+  )
 
   function switchLocale(next: string) {
     if (next === activeLocale) return
@@ -162,6 +166,12 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
 			summary: summary || null,
       tags: tags === undefined ? undefined : tags.split(" ").map(t => t.trim()).filter(Boolean),
       content: contentDoc,
+      access: access.map((f) => ({
+        id: f.id,
+        hint: f.hint,
+        case_sensitive: f.case_sensitive,
+        secrets: f.secrets.split('\n').map((s) => s.trim()).filter(Boolean),
+      })),
     })
   }
 
@@ -242,6 +252,52 @@ export default function ArticlesForm({ editId, initial, onSave, onCancel }: {
 
           <input placeholder="tags(divide by space)" value={tags} title="tags(divide by space)" onChange={e => setTags(e.target.value)}
             className="field muted" />
+
+          <div className="access">
+            <div className="access-head">
+              <span className="text-xs opacity-40">access (private if any field has secrets)</span>
+              <button type="button" onClick={() => setAccess([...access, { id: '', hint: 'password', case_sensitive: true, secrets: '' }])}
+                className="text-xs opacity-40 hover:opacity-100">+ field</button>
+            </div>
+            {access.map((f, i) => (
+              <div key={i} className="access-field">
+                <input
+                  placeholder="hint"
+                  value={f.hint}
+                  onChange={e => {
+                    const next = [...access]
+                    next[i] = { ...next[i], hint: e.target.value }
+                    setAccess(next)
+                  }}
+                  className="field"
+                />
+                <label className="case">
+                  <input
+                    type="checkbox"
+                    checked={f.case_sensitive}
+                    onChange={e => {
+                      const next = [...access]
+                      next[i] = { ...next[i], case_sensitive: e.target.checked }
+                      setAccess(next)
+                    }}
+                  />
+                  case sensitive
+                </label>
+                <textarea
+                  placeholder={f.id ? 'new secrets, one per line (empty = keep)' : 'secrets, one per line'}
+                  value={f.secrets}
+                  onChange={e => {
+                    const next = [...access]
+                    next[i] = { ...next[i], secrets: e.target.value }
+                    setAccess(next)
+                  }}
+                  rows={3}
+                />
+                <button type="button" onClick={() => setAccess(access.filter((_, idx) => idx !== i))}
+                  className="text-xs opacity-40 hover:opacity-100">remove</button>
+              </div>
+            ))}
+          </div>
 
           <div className="scores">
             <div className="scores-head">

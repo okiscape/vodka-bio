@@ -1,9 +1,12 @@
 package routes
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 	"regexp"
 	"sort"
 	"strconv"
@@ -11,11 +14,15 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"golang.org/x/crypto/bcrypt"
 
 	"okiscape/go-api/db"
+	"okiscape/go-api/internal/auth"
 	"okiscape/go-api/internal/httputil"
 	"okiscape/go-api/internal/urls"
 )
+
+const articleSelect = `id, title, scores, banner, summary, content, tags, access, created_at, updated_at`
 
 const articleWordsPerMinute = 160
 
@@ -78,30 +85,206 @@ func (d *articleContentDoc) UnmarshalJSON(data []byte) error {
 }
 
 type articleRow struct {
-	ID                 int             `json:"id"`
-	Title              string          `json:"title"`
-	Scores             json.RawMessage `json:"scores"`
-	Banner             *string         `json:"banner"`
-	Summary            *string         `json:"summary"`
-	ContentRaw         *string         `json:"-" db:"content"`
-	Content            json.RawMessage `json:"content" db:"-"`
-	Tags               []string        `json:"tags"`
-	DefaultLocale      string          `json:"default_locale" db:"-"`
-	AvailableLocales   []string        `json:"available_locales" db:"-"`
-	WordCount          int             `json:"word_count" db:"-"`
-	ReadingTimeSeconds int             `json:"reading_time_seconds" db:"-"`
-	CreatedAt          time.Time       `json:"created_at"`
-	UpdatedAt          time.Time       `json:"updated_at"`
+	ID                 int                 `json:"id"`
+	Title              string              `json:"title"`
+	Scores             json.RawMessage     `json:"scores"`
+	Banner             *string             `json:"banner"`
+	Summary            *string             `json:"summary"`
+	ContentRaw         *string             `json:"-" db:"content"`
+	Content            json.RawMessage     `json:"content" db:"-"`
+	Tags               []string            `json:"tags"`
+	DefaultLocale      string              `json:"default_locale" db:"-"`
+	AvailableLocales   []string            `json:"available_locales" db:"-"`
+	WordCount          int                 `json:"word_count" db:"-"`
+	ReadingTimeSeconds int                 `json:"reading_time_seconds" db:"-"`
+	CreatedAt          time.Time           `json:"created_at"`
+	UpdatedAt          time.Time           `json:"updated_at"`
+	AccessRaw          json.RawMessage     `json:"-" db:"access"`
+	Private            bool                `json:"private" db:"-"`
+	Access             []accessFieldPublic `json:"access,omitempty" db:"-"`
+}
+
+type accessFieldPublic struct {
+	ID            string `json:"id"`
+	Hint          string `json:"hint"`
+	CaseSensitive bool   `json:"case_sensitive"`
+}
+
+type accessFieldStored struct {
+	ID            string   `json:"id"`
+	Hint          string   `json:"hint"`
+	CaseSensitive bool     `json:"case_sensitive"`
+	Hashes        []string `json:"hashes,omitempty"`
+}
+
+type accessFieldIn struct {
+	ID            string   `json:"id"`
+	Hint          string   `json:"hint"`
+	CaseSensitive bool     `json:"case_sensitive"`
+	Secrets       []string `json:"secrets"`
 }
 
 type articleBody struct {
-	Title         *string         `json:"title"`
+	Title         *string          `json:"title"`
 	Scores        []map[string]any `json:"scores"`
-	Banner        *string         `json:"banner"`
-	Summary       *string         `json:"summary"`
-	Content       json.RawMessage `json:"content"`
-	Tags          []string        `json:"tags"`
-	DefaultLocale *string         `json:"default_locale"`
+	Banner        *string          `json:"banner"`
+	Summary       *string          `json:"summary"`
+	Content       json.RawMessage  `json:"content"`
+	Tags          []string         `json:"tags"`
+	DefaultLocale *string          `json:"default_locale"`
+	Access        *[]accessFieldIn `json:"access"`
+}
+
+func newAccessFieldID() string {
+	var b [8]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
+
+func parseAccess(raw json.RawMessage) []accessFieldStored {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil
+	}
+	var fields []accessFieldStored
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		return nil
+	}
+	return fields
+}
+
+func hashSecrets(secrets []string, caseSensitive bool) ([]string, error) {
+	out := make([]string, 0, len(secrets))
+	for _, s := range secrets {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			continue
+		}
+		if !caseSensitive {
+			s = strings.ToLower(s)
+		}
+		h, err := bcrypt.GenerateFromPassword([]byte(s), bcrypt.DefaultCost)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, string(h))
+	}
+	return out, nil
+}
+
+func storeAccess(fields []accessFieldStored) json.RawMessage {
+	if fields == nil {
+		fields = []accessFieldStored{}
+	}
+	b, _ := json.Marshal(fields)
+	return b
+}
+
+func publicAccess(fields []accessFieldStored) []accessFieldPublic {
+	out := make([]accessFieldPublic, 0)
+	for _, f := range fields {
+		if len(f.Hashes) == 0 {
+			continue
+		}
+		out = append(out, accessFieldPublic{
+			ID:            f.ID,
+			Hint:          f.Hint,
+			CaseSensitive: f.CaseSensitive,
+		})
+	}
+	return out
+}
+
+func accessIsPrivate(fields []accessFieldStored) bool {
+	for _, f := range fields {
+		if len(f.Hashes) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func presentArticle(item *articleRow, reveal bool) {
+	prepareArticle(item)
+	fields := parseAccess(item.AccessRaw)
+	item.Private = accessIsPrivate(fields)
+	if item.Private {
+		item.Access = publicAccess(fields)
+	}
+	if item.Private && !reveal {
+		item.Content = nil
+	}
+}
+
+func isAdminRequest(r *http.Request) bool {
+	return auth.BearerMatchesAdmin(r.Header.Get("Authorization"), os.Getenv("ADMIN_TOKEN"))
+}
+
+func mergeAccess(cur []accessFieldStored, incoming []accessFieldIn) ([]accessFieldStored, error) {
+	byID := make(map[string]accessFieldStored, len(cur))
+	for _, f := range cur {
+		byID[f.ID] = f
+	}
+	out := make([]accessFieldStored, 0, len(incoming))
+	for _, in := range incoming {
+		id := strings.TrimSpace(in.ID)
+		prev, hasPrev := byID[id]
+		if id == "" || !hasPrev {
+			id = newAccessFieldID()
+			hasPrev = false
+		}
+		hashes, err := hashSecrets(in.Secrets, in.CaseSensitive)
+		if err != nil {
+			return nil, err
+		}
+		if len(hashes) == 0 {
+			if !hasPrev || len(prev.Hashes) == 0 {
+				continue
+			}
+			hashes = prev.Hashes
+		}
+		hint := strings.TrimSpace(in.Hint)
+		if hint == "" {
+			hint = "password"
+		}
+		out = append(out, accessFieldStored{
+			ID:            id,
+			Hint:          hint,
+			CaseSensitive: in.CaseSensitive,
+			Hashes:        hashes,
+		})
+	}
+	return out, nil
+}
+
+func fieldMatches(f accessFieldStored, answer string) bool {
+	answer = strings.TrimSpace(answer)
+	if !f.CaseSensitive {
+		answer = strings.ToLower(answer)
+	}
+	for _, h := range f.Hashes {
+		if bcrypt.CompareHashAndPassword([]byte(h), []byte(answer)) == nil {
+			return true
+		}
+	}
+	return false
+}
+
+func answersUnlock(fields []accessFieldStored, answers map[string]string) bool {
+	if !accessIsPrivate(fields) {
+		return true
+	}
+	if answers == nil {
+		return false
+	}
+	for _, f := range fields {
+		if len(f.Hashes) == 0 {
+			continue
+		}
+		if !fieldMatches(f, answers[f.ID]) {
+			return false
+		}
+	}
+	return true
 }
 
 func parseArticleContent(raw *string) articleContentDoc {
@@ -158,8 +341,7 @@ func ArticlesList(w http.ResponseWriter, r *http.Request) {
 	}
 	short := r.URL.Query().Has("short")
 	rows, err := db.Query(r.Context(),
-		`SELECT id, title, banner, summary, scores, content, tags, created_at, updated_at
-		 FROM articles ORDER BY created_at DESC`)
+		`SELECT `+articleSelect+` FROM articles ORDER BY created_at DESC`)
 	if err != nil {
 		log.Printf("articles list query: %v", err)
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
@@ -177,7 +359,8 @@ func ArticlesList(w http.ResponseWriter, r *http.Request) {
 		items = []articleRow{}
 	}
 	for i := range items {
-		prepareArticle(&items[i])
+		presentArticle(&items[i], false)
+		items[i].Access = nil
 		if short {
 			items[i].Content = nil
 		}
@@ -191,8 +374,7 @@ func ArticlesGet(w http.ResponseWriter, r *http.Request) {
 	}
 	id := r.PathValue("id")
 	rows, err := db.Query(r.Context(),
-		`SELECT id, title, scores, banner, summary, content, created_at, updated_at, tags
-		 FROM articles WHERE id = $1`, id)
+		`SELECT `+articleSelect+` FROM articles WHERE id = $1`, id)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
@@ -207,7 +389,44 @@ func ArticlesGet(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	prepareArticle(&item)
+	presentArticle(&item, isAdminRequest(r))
+	httputil.OK(w, map[string]any{"ok": true, "item": item})
+}
+
+func ArticlesUnlock(w http.ResponseWriter, r *http.Request) {
+	if !requireDB(w, r) {
+		return
+	}
+	id := r.PathValue("id")
+	var body struct {
+		Answers map[string]string `json:"answers"`
+	}
+	if err := httputil.DecodeJSON(r, &body); err != nil {
+		httputil.Error(w, http.StatusBadRequest, "Bad request")
+		return
+	}
+	rows, err := db.Query(r.Context(),
+		`SELECT `+articleSelect+` FROM articles WHERE id = $1`, id)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+	item, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[articleRow])
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			httputil.Error(w, http.StatusNotFound, "Not found")
+			return
+		}
+		log.Printf("articles unlock scan: %v", err)
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+	fields := parseAccess(item.AccessRaw)
+	if !answersUnlock(fields, body.Answers) {
+		httputil.Error(w, http.StatusForbidden, "wrong data")
+		return
+	}
+	presentArticle(&item, true)
 	httputil.OK(w, map[string]any{"ok": true, "item": item})
 }
 
@@ -256,11 +475,22 @@ func ArticlesCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	contentStored, _ := json.Marshal(doc)
 
+	var incomingAccess []accessFieldIn
+	if body.Access != nil {
+		incomingAccess = *body.Access
+	}
+	accessFields, err := mergeAccess(nil, incomingAccess)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+	accessJSON := storeAccess(accessFields)
+
 	rows, err := db.Query(r.Context(),
-		`INSERT INTO articles (title, scores, banner, summary, content, tags)
-		 VALUES ($1, $2, $3, $4, $5, $6)
-		 RETURNING id, title, scores, banner, summary, content, created_at, updated_at, tags`,
-		*body.Title, scoresJSON, banner, body.Summary, string(contentStored), body.Tags)
+		`INSERT INTO articles (title, scores, banner, summary, content, tags, access)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7)
+		 RETURNING `+articleSelect,
+		*body.Title, scoresJSON, banner, body.Summary, string(contentStored), body.Tags, accessJSON)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
@@ -270,7 +500,7 @@ func ArticlesCreate(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	prepareArticle(&saved)
+	presentArticle(&saved, true)
 	httputil.OK(w, map[string]any{"ok": true, "saved": saved})
 }
 
@@ -286,8 +516,7 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rows, err := db.Query(r.Context(),
-		`SELECT id, title, scores, banner, summary, content, tags, created_at, updated_at
-		 FROM articles WHERE id = $1`, id)
+		`SELECT `+articleSelect+` FROM articles WHERE id = $1`, id)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
@@ -358,12 +587,21 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 	if body.Tags != nil {
 		tags = body.Tags
 	}
+	accessJSON := cur.AccessRaw
+	if body.Access != nil {
+		merged, err := mergeAccess(parseAccess(cur.AccessRaw), *body.Access)
+		if err != nil {
+			httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+			return
+		}
+		accessJSON = storeAccess(merged)
+	}
 
 	rows, err = db.Query(r.Context(),
-		`UPDATE articles SET title = $1, scores = $2, banner = $3, summary = $4, content = $5, updated_at = NOW(), tags = $7
+		`UPDATE articles SET title = $1, scores = $2, banner = $3, summary = $4, content = $5, updated_at = NOW(), tags = $7, access = $8
 		 WHERE id = $6
-		 RETURNING id, title, scores, banner, summary, content, created_at, updated_at, tags`,
-		title, scoresJSON, banner, summary, string(contentStored), id, tags)
+		 RETURNING `+articleSelect,
+		title, scoresJSON, banner, summary, string(contentStored), id, tags, accessJSON)
 	if err != nil {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
@@ -373,7 +611,7 @@ func ArticlesPatch(w http.ResponseWriter, r *http.Request) {
 		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
 		return
 	}
-	prepareArticle(&saved)
+	presentArticle(&saved, true)
 	httputil.OK(w, map[string]any{"ok": true, "saved": saved})
 }
 

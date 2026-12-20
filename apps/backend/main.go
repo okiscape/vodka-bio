@@ -65,6 +65,7 @@ func main() {
 
 	mux.HandleFunc("GET /api/articles", routes.ArticlesList)
 	mux.HandleFunc("GET /api/articles/{id}", routes.ArticlesGet)
+	mux.HandleFunc("POST /api/articles/{id}/unlock", routes.ArticlesUnlock)
 	mux.HandleFunc("POST /api/articles", routes.ArticlesCreate)
 	mux.HandleFunc("PATCH /api/articles/{id}", routes.ArticlesPatch)
 	mux.HandleFunc("DELETE /api/articles/{id}", routes.ArticlesDelete)

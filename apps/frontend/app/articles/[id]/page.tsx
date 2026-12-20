@@ -9,6 +9,7 @@ import { ArticleItem } from '../types'
 import ArticleMarkdown from '@/lib/articleMarkdown/ArticleMarkdown'
 import ArticleLocaleSelect from './article-locale-input'
 import ArticleHeadingMap from './article-heading-map'
+import ArticleGate from './article-gate'
 
 export const dynamic = 'force-dynamic'
 
@@ -80,11 +81,21 @@ export default async function Page({
         &lt;- back to articles
       </Link>
       <div className="article">
-        {body && (
-          <ArticleMarkdown source={body} className={`content ${montserrat.className}`} />
+        {item.private ? (
+          <ArticleGate
+            apiBaseUrl={process.env.API_BASEURL ?? ''}
+            articleId={id}
+            fields={item.access ?? []}
+            loc={loc}
+            className={montserrat.className}
+          />
+        ) : (
+          body && (
+            <ArticleMarkdown source={body} className={`content ${montserrat.className}`} />
+          )
         )}
         <div className={"meta "+montserrat.className}>
-          <ArticleLocaleSelect locales={localeKeys} active={locale} />
+          {!item.private && <ArticleLocaleSelect locales={localeKeys} active={locale} />}
           {item.banner && (
             <img
               src={item.banner}
@@ -120,9 +131,13 @@ export default async function Page({
               ))}
             </div>
           )}
-          <p className="dates">Words: {words}</p>
-          <p className="dates">Estimated reading: ~{readMin} minutes (120wpm)</p>
-          <ArticleHeadingMap contentKey={locale} />
+          {!item.private && (
+            <>
+              <p className="dates">Words: {words}</p>
+              <p className="dates">Estimated reading: ~{readMin} minutes (120wpm)</p>
+              <ArticleHeadingMap contentKey={locale} />
+            </>
+          )}
         </div>
       </div>
     </div>

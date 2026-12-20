@@ -36,7 +36,7 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
 
   async function startEdit(item: ArticleItem) {
     try {
-      const r = await fetch(`${apiBaseUrl}/articles/${item.id}`)
+      const r = await fetch(`${apiBaseUrl}/articles/${item.id}`, { headers: headers() })
       if (!r.ok) throw new Error('load failed')
       const full = (await r.json()).item as ArticleItem
       setEditing({
@@ -47,6 +47,7 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
         tags: full.tags,
         content: full.content,
         default_locale: full.default_locale,
+        access: full.access,
       })
       setEditId(full.id)
     } catch (e: any) {
@@ -66,6 +67,7 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
     summary: string | null
     content: ArticleContentDoc
     tags?: string[]
+    access: { id: string; hint: string; case_sensitive: boolean; secrets: string[] }[]
   }) {
     try {
       const method = editId ? 'PATCH' : 'POST'
@@ -110,6 +112,7 @@ export default function ArticlesTab({ apiBaseUrl, headers, showStatus }: {
           tags: editing.tags,
           content: editing.content ?? { default: 'en', locales: { en: '' } },
           default_locale: editing.default_locale,
+          access: editing.access,
         }}
         onSave={save}
         onCancel={cancelEdit}

@@ -19,6 +19,8 @@
   > .article {
     width: 100%;
     padding: 0 1rem 5rem;
+    display: flex;
+    justify-content: space-between;
 
     > .meta {
       width: 24rem;
@@ -140,6 +142,70 @@
     > .content.md-reader {
       flex: 1;
       min-width: 0;
+    }
+
+    > .article-gate,
+    > .article-unlocked {
+      flex: 1;
+      min-width: 0;
+    }
+
+    > .article-gate {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 28rem;
+
+      > .banner {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+      }
+
+      > .title {
+        font-size: 1.5rem;
+        line-height: 1.2;
+        margin: 0;
+      }
+
+      > .sub {
+        font-size: 0.875rem;
+        opacity: 0.6;
+        margin: 0 0 0.5rem;
+      }
+
+      > .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.875rem;
+
+        > span {
+          opacity: 0.6;
+        }
+
+        > input {
+          width: 100%;
+          font-size: 0.875rem;
+        }
+      }
+
+      > .error {
+        font-size: 0.8rem;
+        color: #f87171;
+        margin: 0;
+      }
+
+      > button {
+        align-self: flex-start;
+        font-size: 0.875rem;
+      }
+    }
+
+    > .article-unlocked > .unlocked-meta {
+      margin-top: 1.5rem;
+      font-size: 0.75rem;
+      opacity: 0.6;
     }
   }
 }

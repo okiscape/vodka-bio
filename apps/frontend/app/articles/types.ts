@@ -10,6 +10,12 @@ export interface ArticleContentDoc {
   locales: Record<string, string>
 }
 
+export interface ArticleAccessField {
+  id: string
+  hint: string
+  case_sensitive: boolean
+}
+
 export interface ArticleItem {
   id: number
   title: string
@@ -24,4 +30,6 @@ export interface ArticleItem {
   tags?: string[]
   word_count?: number
   reading_time_seconds?: number
+  private?: boolean
+  access?: ArticleAccessField[]
 }

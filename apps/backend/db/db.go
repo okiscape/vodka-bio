@@ -70,6 +70,7 @@ func Init(ctx context.Context) error {
 		END $$`,
 		`ALTER TABLE articles ADD COLUMN IF NOT EXISTS summary TEXT`,
 		`ALTER TABLE articles ADD COLUMN IF NOT EXISTS tags TEXT[]`,
+		`ALTER TABLE articles ADD COLUMN IF NOT EXISTS access JSONB NOT NULL DEFAULT '[]'::jsonb`,
 		`UPDATE articles
 		SET content = (
 			SELECT jsonb_build_object(
