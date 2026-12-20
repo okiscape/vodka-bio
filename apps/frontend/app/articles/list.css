@@ -53,6 +53,11 @@
             &.active {
               opacity: 1;
             }
+
+            &.excluded {
+              opacity: 1;
+              text-decoration: line-through;
+            }
           }
         }
       }

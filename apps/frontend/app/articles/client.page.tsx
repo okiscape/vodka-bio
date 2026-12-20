@@ -32,6 +32,7 @@ function fmtReading(seconds?: number) {
 export default function ArticlesList({ apiBaseUrl }: { apiBaseUrl: string }) {
   const [apiAlive, setApiAlive] = useState<boolean | null>(null)
   const [tagFilters, setTagFilters] = useState<string[]>([])
+  const [excludedTags, setExcludedTags] = useState<string[]>([])
   const [localeFilters, setLocaleFilters] = useState<string[]>([])
   const [search, setSearch] = useState('')
   const [allTags, setAllTags] = useState<string[]>([])
@@ -64,6 +65,7 @@ export default function ArticlesList({ apiBaseUrl }: { apiBaseUrl: string }) {
     const q = search.trim().toLowerCase()
     return fetchedArticles.filter((item) => {
       if (tagFilters.length > 0 && !tagFilters.every((t) => item.tags?.includes(t))) return false
+      if (excludedTags.length > 0 && excludedTags.some((t) => item.tags?.includes(t))) return false
       if (
         localeFilters.length > 0 &&
         !localeFilters.every((l) => item.available_locales?.includes(l))
@@ -74,11 +76,11 @@ export default function ArticlesList({ apiBaseUrl }: { apiBaseUrl: string }) {
       const hay = `${item.title} ${item.summary ?? ''}`.toLowerCase()
       return hay.includes(q)
     })
-  }, [fetchedArticles, tagFilters, localeFilters, search])
+  }, [fetchedArticles, tagFilters, excludedTags, localeFilters, search])
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
-  }, [tagFilters, localeFilters, search])
+  }, [tagFilters, excludedTags, localeFilters, search])
 
   const visible = filtered.slice(0, visibleCount)
   const hasMore = visibleCount < filtered.length
@@ -99,7 +101,15 @@ export default function ArticlesList({ apiBaseUrl }: { apiBaseUrl: string }) {
   }, [hasMore, filtered.length])
 
   function toggleTagFilter(tag: string) {
+    setExcludedTags((prev) => prev.filter((t) => t !== tag))
     setTagFilters((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    )
+  }
+
+  function toggleExcludeTag(tag: string) {
+    setTagFilters((prev) => prev.filter((t) => t !== tag))
+    setExcludedTags((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
     )
   }
@@ -143,8 +153,12 @@ export default function ArticlesList({ apiBaseUrl }: { apiBaseUrl: string }) {
                   role="button"
                   tabIndex={0}
                   onClick={() => toggleTagFilter(tag)}
+                  onContextMenu={(e) => {
+                    e.preventDefault()
+                    toggleExcludeTag(tag)
+                  }}
                   onKeyDown={(e) => e.key === 'Enter' && toggleTagFilter(tag)}
-                  className={`tag ${tagFilters.includes(tag) ? 'active' : ''}`}
+                  className={`tag ${tagFilters.includes(tag) ? 'active' : ''} ${excludedTags.includes(tag) ? 'excluded' : ''}`}
                 >
                   {tag}
                 </div>
