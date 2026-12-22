@@ -4,7 +4,7 @@ const roots = [
  {name: "main", href: "/"},
  {name: "gallery", href: "/gallery"},
  {name: "articles", href: "/articles"},
- {name: "questionnaires", href: "/questionnaires"},
+ {name: "surveys&tests", href: "/questionnaires"},
 ]
 
 export default function Header() {
