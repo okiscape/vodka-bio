@@ -1,9 +1,11 @@
 {
  "$schema": "https://turbo.build/schema.json",
+ "globalEnv": ["GIT_COMMIT"],
  "tasks": {
   "build": {
    "dependsOn": ["^build"],
-   "outputs": ["dist/**", ".next/**"]
+   "outputs": ["dist/**", ".next/**"],
+   "env": ["GIT_COMMIT"]
   },
   "dev": {
    "cache": false,

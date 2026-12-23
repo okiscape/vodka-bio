@@ -27,12 +27,15 @@ COPY turbo.json turbo.json
 
 ARG GIT_COMMIT=unknown
 ENV GIT_COMMIT=$GIT_COMMIT
+RUN printf "export const GIT_COMMIT = '%s'\n" "$GIT_COMMIT" > apps/frontend/lib/git-commit.ts
 
 RUN pnpm turbo run build --filter=frontend
 
 FROM node:20-alpine AS runner
 WORKDIR /app
 
+ARG GIT_COMMIT=unknown
+ENV GIT_COMMIT=$GIT_COMMIT
 ENV NODE_ENV=production
 ENV PORT=80
 ENV HOSTNAME="0.0.0.0"

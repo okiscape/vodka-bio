@@ -1,3 +1,4 @@
+import { GIT_COMMIT } from "../../lib/git-commit"
 import "./footer.css"
 
 function shortCommit(hash: string) {
@@ -28,7 +29,7 @@ export default async function Footer() {
       </div>
       <div className="part right">
         <a href={process.env.GITHUB_REPO_URL} className="underline">source code</a>
-        <p>frontend commit: {shortCommit(process.env.GIT_COMMIT || "unknown")}</p>
+        <p>frontend commit: {shortCommit(GIT_COMMIT)}</p>
         <p>backend commit: {shortCommit(backendCommit)}</p>
       </div>
     </div>

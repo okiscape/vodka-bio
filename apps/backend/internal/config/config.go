@@ -29,6 +29,8 @@ type Config struct {
 	GitHubBackendContainerName  string
 
 	ListenBrainzUsername string
+	LastfmUsername       string
+	LastfmAPIKey         string
 
 	ShoutCooldownMS int64
 
@@ -68,6 +70,8 @@ func Load() Config {
 		GitHubBackendContainerName:  os.Getenv("GITHUB_BACKEND_CONTAINER_NAME"),
 
 		ListenBrainzUsername: os.Getenv("LISTENBRAINZ_USERNAME"),
+		LastfmUsername:       os.Getenv("LASTFM_USERNAME"),
+		LastfmAPIKey:         os.Getenv("LASTFM_API_KEY"),
 
 		ShoutCooldownMS: shoutCooldown,
 
