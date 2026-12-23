@@ -1,5 +1,6 @@
 .footer {
   width: 60%; display: flex; justify-content: space-between;
+  @media (max-width: 600px) {flex-direction: column;}
 
   .part {
     display: flex; flex-direction: column;
@@ -8,7 +9,7 @@
 
     justify-content: space-between;
 
-    > .underline {text-decoration: none; font-family: "montserrat underline"; font-weight: 500;}
+    > .underline {text-decoration: none; font-family: "montserrat underline" }
 
     &.left{align-items: start;}
     &.right{align-items: end;}

@@ -34,6 +34,6 @@
   align-items: center; gap: 80px;
 
   @media (max-width: 600px) {
-    flex-direction: column; gap: 40px; width: 100%;
+    flex-direction: column; gap: 40px; width: 80%;
   }
 }
