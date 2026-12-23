@@ -11,8 +11,8 @@ export default async function Footer() {
   let email = ""
   try {
     const [statusRes, infoRes] = await Promise.all([
-      fetch(`${api}/status`, { cache: 3600*2 }),
-      fetch(`${api}/info`, { cache: 3600*2 }),
+      fetch(`${api}/status`, { next: { revalidate: 3600 * 2 } }),
+      fetch(`${api}/info`, { next: { revalidate: 3600 * 2 } }),
     ])
     const statusJson = await statusRes.json()
     if (statusJson.ok && statusJson.commit) backendCommit = statusJson.commit
