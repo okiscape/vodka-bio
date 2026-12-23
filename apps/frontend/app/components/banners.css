@@ -24,7 +24,7 @@
   }
 
   @media (max-width: 600px) {
-    width: 80%;
+    width: 100%;
 
     > .mine { flex-wrap: wrap; justify-content: center; }
     > .gallery > .space { max-width: 1000%; }

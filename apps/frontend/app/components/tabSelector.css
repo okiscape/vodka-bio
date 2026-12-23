@@ -7,29 +7,30 @@
     gap: 10px;
     color: rgba(255, 255, 255, 0.6);
 
-    > .active {
-      color: #fff;
-    }
+    > .active { color: #fff; }
+
+    @media (max-width: 600px) { justify-content: center; }
   }
+
   .tab {
     backdrop-filter: blur(5px);
-    .description {color: rgba(255, 255, 255, 0.6);}
-  }
-}
-@media (max-width: 900px) {
-  .textcontainer {
-    width: 320px;
-  }
-}
+    .description { color: rgba(255, 255, 255, 0.6); }
 
-@media (max-width: 600px) {
-  .textcontainer {
-    width: 100%;
-    text-align: center;
-  }
-  .tab-selector { width: 100% }
-  .contentselector {
-    justify-content: center;
+    @media(max-width:600px){> .about {
+      display: flex; flex-direction: column; align-items:  center;
+    }}
   }
 
+  .textcontainer {
+    @media (max-width: 900px) { width: 320px; }
+  }
+
+  .textcontainer, .description {
+    @media (max-width: 600px) {
+      width: 350px;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 600px) { width: 100%; }
 }
