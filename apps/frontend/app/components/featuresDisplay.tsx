@@ -16,7 +16,6 @@ interface Project {
 
 export default function FeaturesDisplay({apiBaseUrl}: Props) {
     const [projects, setProjects] = useState<Project[]>([])
-    const [contactUrl, setContactUrl] = useState<string>('')
     const [loading, setLoading] = useState(true)
 
     async function fetchProjects() {
@@ -27,17 +26,10 @@ export default function FeaturesDisplay({apiBaseUrl}: Props) {
       }
       try {
         setLoading(true)
-        const [projectsRes, infoRes] = await Promise.all([
-          fetch(`${apiBaseUrl}/projects`),
-          fetch(`${apiBaseUrl}/info`),
-        ])
+        const projectsRes = await fetch(`${apiBaseUrl}/projects`)
         const projectsJson = await projectsRes.json()
-        const infoJson = await infoRes.json()
         if (projectsJson.ok) {
           setProjects(projectsJson.items)
-        }
-        if (infoJson.ok) {
-          setContactUrl(infoJson.item?.about?.contactUrl || '')
         }
       } catch {} finally {
         setLoading(false)
@@ -67,7 +59,6 @@ export default function FeaturesDisplay({apiBaseUrl}: Props) {
                                 </a>
                         )}
                     </div>
-                    {contactUrl && <a href={contactUrl}><u>let's work together!</u></a>}
                 </div>
             </div>
         </div>

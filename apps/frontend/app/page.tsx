@@ -12,6 +12,7 @@ import Otoring from "./components/otoring";
 import Donates from "./components/donates";
 import Facts from "./components/facts";
 import Redirects from "./components/redirects";
+import Footer from "./components/footer";
 
 const montserratUnderline = Montserrat_Underline({
   subsets: ['latin'],
@@ -65,9 +66,13 @@ async function App() {
 
       <Donates apiBaseUrl={apiBaseUrl} />
 
-      <ShoutBox apiBaseUrl={apiBaseUrl} />
+      <div className="shout-banners">
+        <ShoutBox apiBaseUrl={apiBaseUrl} />
 
-      <Banners apiBaseUrl={apiBaseUrl} />
+        <Banners apiBaseUrl={apiBaseUrl} />
+      </div>
+
+      <Footer/>
     </div>
   );
 }

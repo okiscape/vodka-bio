@@ -1,4 +1,4 @@
-import CopyBanner from "./copyBanner";
+import CopyBanner from "./banners.copyBanner";
 import "./banners.css";
 
 type Props = {
@@ -24,8 +24,8 @@ export default async function Banners({apiBaseUrl}: Props) {
  const mybanners = banners ? banners.filter((item) => item.href?.includes(process.env.DOMAIN ?? "okiscape")) : null
 
  return (
-   banners && <>
-    {mybanners && <div className="flex items-center gap-1">
+   banners && <div className="banners">
+    {mybanners && <div className="mine">
      <p>My banner{mybanners?.length > 1 ? "s" : "" } - </p>
      {mybanners.map((mybanner) =>
         <CopyBanner url={`${apiBaseUrl}/${mybanner.source}`} title="my banner!!! click to copy!"
@@ -33,9 +33,9 @@ export default async function Banners({apiBaseUrl}: Props) {
        )
       }
     </div>}
-    <div className="flex flex-col items-center gap-2">
+    <div className="gallery">
      <p>badgess/banners/buttons that i find pretty</p>
-     <div className="userbanner-space">
+     <div className="space">
       {banners.filter((item) =>
        !item.href?.includes("https://oki.vodka/"))
        .sort((a, b) => a.href == undefined ? 1 : -1)
@@ -48,6 +48,6 @@ export default async function Banners({apiBaseUrl}: Props) {
       ))}
      </div>
     </div>
-   </>
+   </div>
  )
 }

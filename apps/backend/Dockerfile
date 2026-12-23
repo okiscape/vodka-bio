@@ -3,7 +3,8 @@ WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -o /server .
+ARG GIT_COMMIT=unknown
+RUN CGO_ENABLED=0 go build -ldflags "-X okiscape/go-api/routes.GitCommit=${GIT_COMMIT}" -o /server .
 
 FROM alpine:3.20
 WORKDIR /app

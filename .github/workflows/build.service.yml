@@ -57,5 +57,7 @@ jobs:
                   file: ${{ inputs.dockerfile }}
                   push: ${{ inputs.push }}
                   tags: ${{ inputs.image_tag }}
+                  build-args: |
+                      GIT_COMMIT=${{ github.sha }}
                   cache-from: type=gha,scope=${{ inputs.service_name }}
                   cache-to: type=gha,scope=${{ inputs.service_name }},mode=max

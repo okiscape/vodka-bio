@@ -37,6 +37,7 @@ func TestLiveAPI(t *testing.T) {
 		"/donates",
 		"/articles",
 		"/articles?short",
+		"/status",
 		"/last_update",
 		"/scrobbles/nowplaying",
 	}

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "go build -o dist/server .",
+    "build": "go build -ldflags \"-X okiscape/go-api/routes.GitCommit=${GIT_COMMIT:-unknown}\" -o dist/server .",
     "dev": "go run .",
     "start": "./dist/server"
   }

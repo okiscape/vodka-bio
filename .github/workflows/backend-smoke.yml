@@ -46,7 +46,7 @@ jobs:
             - name: Build backend
               if: steps.filter.outputs.backend == 'true'
               working-directory: apps/backend
-              run: go build -o server .
+              run: go build -ldflags "-X okiscape/go-api/routes.GitCommit=${{ github.sha }}" -o server .
 
             - name: Start backend and run smoke tests
               if: steps.filter.outputs.backend == 'true'

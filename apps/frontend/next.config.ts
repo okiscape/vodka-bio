@@ -12,7 +12,8 @@ const nextConfig: NextConfig = {
     GITHUB_REPO_URL: process.env.GITHUB_REPO_URL,
 		SENKODIGITAL_REFERRAL: process.env.SENKODIGITAL_REFERRAL,
 		OTORING_SLUG: process.env.OTORING_SLUG,
-    API_BASEURL: process.env.API_BASEURL
+    API_BASEURL: process.env.API_BASEURL,
+    GIT_COMMIT: process.env.GIT_COMMIT,
   },
 };
 

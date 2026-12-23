@@ -64,10 +64,6 @@ func InfoPatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	about := body.About
-	if about.ContactURL != nil && *about.ContactURL != "" && !urls.IsAllowedHTTPURL(*about.ContactURL) {
-		httputil.Error(w, http.StatusBadRequest, "contactUrl must be an http(s) or mailto URL")
-		return
-	}
 	if about.Links != nil {
 		for _, link := range about.Links {
 			href, _ := link["href"].(string)

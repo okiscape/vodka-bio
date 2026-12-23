@@ -25,6 +25,9 @@ COPY --from=installer /app .
 COPY --from=pruner /app/out/full/ .
 COPY turbo.json turbo.json
 
+ARG GIT_COMMIT=unknown
+ENV GIT_COMMIT=$GIT_COMMIT
+
 RUN pnpm turbo run build --filter=frontend
 
 FROM node:20-alpine AS runner

@@ -1,24 +1,33 @@
-.userbanner-space {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  max-width: 900px;
-  column-gap: 10px;
-  row-gap: 5px;
-  min-height: 150px;
-  align-items: center;
-}
+.banners {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
 
-.userbanner {
-  transition: all 0.4s;
-  max-width: 500px;
-
-  &.to-copy:hover {
-    transition: all 0.5s;
+  > .mine {
+    display: flex; align-items: center; gap: 4px;
   }
-}
 
-.userbanner:hover {
-  transform: scale(1.1);
-  box-shadow: 0 0 10px #000;
+  > .gallery {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+
+    > .space {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      align-items: center; max-width: 500px;
+      column-gap: 10px; row-gap: 5px; min-height: 150px;
+    }
+  }
+
+  .userbanner {
+    transition: all 0.4s; max-width: 500px;
+
+    &:hover {
+      transform: scale(1.1); box-shadow: 0 0 10px #000;
+    }
+  }
+
+  @media (max-width: 600px) {
+    width: 100%;
+
+    > .mine { flex-wrap: wrap; justify-content: center; }
+    > .gallery > .space { max-width: 100%; }
+    .userbanner { max-width: 100%; }
+  }
 }

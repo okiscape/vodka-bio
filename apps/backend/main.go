@@ -48,6 +48,7 @@ func main() {
 	mux.HandleFunc("GET /api", routes.GetAPI)
 	mux.HandleFunc("GET /api/", routes.GetAPI)
 	mux.HandleFunc("GET /api/ping", routes.Ping)
+	mux.HandleFunc("GET /api/status", routes.Status)
 	mux.HandleFunc("GET /api/last_update", routes.LastUpdate(cfg))
 	mux.HandleFunc("GET /api/admin/check", routes.AdminCheck(cfg))
 

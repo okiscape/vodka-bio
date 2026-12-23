@@ -1,0 +1,16 @@
+.footer {
+  width: 60%; display: flex; justify-content: space-between;
+
+  .part {
+    display: flex; flex-direction: column;
+    font-family: "montserrat"; font-weight: 600;
+    opacity: 0.5; font-size: 0.9rem;
+
+    justify-content: space-between;
+
+    > .underline {text-decoration: none; font-family: "montserrat underline"; font-weight: 500;}
+
+    &.left{align-items: start;}
+    &.right{align-items: end;}
+  }
+}
