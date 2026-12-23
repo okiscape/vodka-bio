@@ -12,7 +12,7 @@ export default function Redirects() {
         </a>
         <a className="hover-fill" href="/articles">
           <p>articles</p>
-          <p>my opinions articles</p>
+          <p>my own articles</p>
         </a>
       </div>
     </div>
