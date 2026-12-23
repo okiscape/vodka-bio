@@ -37,8 +37,8 @@ export default function AboutMe({ apiBaseUrl }: Props) {
 
   return (
     <div className='tab'>
-      <div>
-        <h1>{info.about.title}<span className="aka">{info.about.aka}</span></h1>
+      <div className='about'>
+        <h1 className='known-as'>{info.about.title}<span className="aka">{info.about.aka}</span></h1>
         <div className={`description ${montserrat.className}`}>
           {info.about.description.map((p, i) => (
             <p key={i}>{p}</p>

@@ -1,13 +1,17 @@
-h1 .aka {
-  margin-left: 5px;
-  font-size: 0.8rem;
-  font-weight: normal;
-  opacity: 0.5;
-}
 .tab {
   justify-content: space-between;
   display: flex; flex-direction: column;
   height: 85%;
+
+  .about > h1.known-as {
+    @media(max-width:600px){display: flex;flex-direction: column;}
+    > .aka {
+      margin-left: 5px;
+      font-size: 0.8rem;
+      font-weight: normal;
+      opacity: 0.5;
+    }
+  }
 }
 .mylinks {
   display: flex;
