@@ -24,10 +24,8 @@
   }
 
   @media (max-width: 600px) {
-    width: 100%;
-
     > .mine { flex-wrap: wrap; justify-content: center; }
-    > .gallery > .space { max-width: 1000%; }
+    > .gallery > .space { width: 300px; }
     .userbanner { max-width: 100%; }
   }
 }
