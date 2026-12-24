@@ -7,21 +7,25 @@ export const getQns = cache(async (apiurl: string, id?: string) => {
     return { ok: false }
   }
   try {
-    const res = await fetch(`${apiurl}/articles${id !== undefined ? "/" + id : ''}`, {
-      next: { revalidate: 60 }
-		})
+    const res = await fetch(`${apiurl}/questionnaires${id !== undefined ? '/' + id : ''}`, {
+      next: { revalidate: 60 },
+    })
 
-		if (!res.ok) return { ok: false }
+    if (!res.ok) return { ok: false }
 
-    return await res.json() as { ok: boolean; items?: QuestionnaireItem[], item?: QuestionnaireItem }
+    return (await res.json()) as {
+      ok: boolean
+      items?: QuestionnaireItem[]
+      item?: QuestionnaireItem
+    }
   } catch (err) {
     console.error('getQns failed:', err)
     return { ok: false }
-	}
+  }
 })
 
 export function isRecent(iso: string) {
   const d = new Date(iso)
   const now = new Date()
-  return (now.getTime() - d.getTime()) < 6 * 60 * 60 * 1000
+  return now.getTime() - d.getTime() < 6 * 60 * 60 * 1000
 }

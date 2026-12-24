@@ -191,6 +191,34 @@ func Init(ctx context.Context) error {
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)`,
+		`CREATE TABLE IF NOT EXISTS questionnaires (
+			id SERIAL PRIMARY KEY,
+			title TEXT NOT NULL,
+			summary TEXT,
+			banner TEXT,
+			tags TEXT[],
+			kind TEXT NOT NULL DEFAULT 'survey',
+			definition JSONB NOT NULL DEFAULT '{"questions":[]}'::jsonb,
+			access JSONB NOT NULL DEFAULT '[]'::jsonb,
+			stats JSONB NOT NULL DEFAULT '{}'::jsonb,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+		`CREATE TABLE IF NOT EXISTS questionnaire_submissions (
+			id SERIAL PRIMARY KEY,
+			questionnaire_id INTEGER NOT NULL REFERENCES questionnaires(id) ON DELETE CASCADE,
+			ip_address TEXT NOT NULL DEFAULT '',
+			nickname VARCHAR(20),
+			answers JSONB NOT NULL DEFAULT '{}'::jsonb,
+			outcome_id TEXT,
+			outcome_scores JSONB,
+			share_token TEXT NOT NULL UNIQUE,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS questionnaire_submissions_qid_ip
+		 ON questionnaire_submissions (questionnaire_id, ip_address)
+		 WHERE ip_address <> ''`,
 	}
 	for _, stmt := range stmts {
 		if _, err := client.Exec(ctx, stmt); err != nil {

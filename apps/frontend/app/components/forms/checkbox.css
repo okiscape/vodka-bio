@@ -1,0 +1,92 @@
+.qns-checkbox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+
+  > .qns-checkbox-option {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 22rem;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    opacity: 0.55;
+    user-select: none;
+    overflow: hidden;
+    border: 1px solid #222;
+    background-color: #010101;
+    color: inherit;
+    transition:
+      opacity 0.2s ease,
+      border-color 0.6s ease,
+      background-color 0.6s ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      clip-path: polygon(0 0, 0 0, 0 0);
+      transition: clip-path 0.6s ease;
+      pointer-events: none;
+    }
+
+    &:hover {
+      opacity: 0.85;
+    }
+
+    &.selected {
+      opacity: 1;
+      border-color: #fff;
+      background-color: #aaa;
+
+      &::before {
+        clip-path: polygon(0 0, 500px 0, 0 500px);
+      }
+    }
+
+    &:focus-within {
+      outline: 1px solid rgba(255, 255, 255, 0.25);
+      outline-offset: 2px;
+    }
+
+    > .qns-checkbox-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    > .qns-checkbox-mark,
+    > .qns-checkbox-label {
+      position: relative;
+      z-index: 1;
+      mix-blend-mode: difference;
+    }
+
+    > .qns-checkbox-mark {
+      box-sizing: border-box;
+      width: 0.75rem;
+      height: 0.75rem;
+      border: 1px solid currentColor;
+      flex-shrink: 0;
+    }
+
+    > .qns-checkbox-label {
+      text-align: center;
+      flex: 1;
+    }
+  }
+}

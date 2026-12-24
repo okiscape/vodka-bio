@@ -70,6 +70,16 @@ func main() {
 	mux.HandleFunc("PATCH /api/articles/{id}", routes.ArticlesPatch)
 	mux.HandleFunc("DELETE /api/articles/{id}", routes.ArticlesDelete)
 
+	mux.HandleFunc("GET /api/questionnaires", routes.QuestionnairesList)
+	mux.HandleFunc("GET /api/questionnaires/{id}", routes.QuestionnairesGet)
+	mux.HandleFunc("GET /api/questionnaires/{id}/results/{token}", routes.QuestionnairesResult)
+	mux.HandleFunc("GET /api/questionnaires/{id}/stats", routes.QuestionnairesStats)
+	mux.HandleFunc("POST /api/questionnaires/{id}/unlock", routes.QuestionnairesUnlock)
+	mux.HandleFunc("POST /api/questionnaires/{id}/submit", routes.QuestionnairesSubmit)
+	mux.HandleFunc("POST /api/questionnaires", routes.QuestionnairesCreate)
+	mux.HandleFunc("PATCH /api/questionnaires/{id}", routes.QuestionnairesPatch)
+	mux.HandleFunc("DELETE /api/questionnaires/{id}", routes.QuestionnairesDelete)
+
 	mux.HandleFunc("GET /api/info", routes.InfoGet)
 	mux.HandleFunc("PATCH /api/info", routes.InfoPatch)
 

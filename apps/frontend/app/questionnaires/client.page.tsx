@@ -3,7 +3,8 @@
 import { Montserrat } from 'next/font/google'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { QuestionnaireItem } from './types'
+import QnsInput from '@/app/components/forms/Input'
+import { QuestionnaireItem, QuestionnaireKind } from './types'
 
 const montserrat = Montserrat({
   weight: '400',
@@ -23,20 +24,13 @@ function isRecent(iso: string) {
   return now.getTime() - d.getTime() < 3 * 24 * 60 * 60 * 1000
 }
 
-function fmtReading(seconds?: number) {
-  if (!seconds) return null
-  const m = Math.max(1, Math.round(seconds / 60))
-  return `~${m} min`
-}
-
 export default function QuestionnairesList({ apiBaseUrl }: { apiBaseUrl: string }) {
   const [apiAlive, setApiAlive] = useState<boolean | null>(null)
   const [tagFilters, setTagFilters] = useState<string[]>([])
   const [excludedTags, setExcludedTags] = useState<string[]>([])
-  const [localeFilters, setLocaleFilters] = useState<string[]>([])
+  const [kindFilters, setKindFilters] = useState<QuestionnaireKind[]>([])
   const [search, setSearch] = useState('')
   const [allTags, setAllTags] = useState<string[]>([])
-  const [allLocales, setAllLocales] = useState<string[]>([])
   const [fetchedQns, setFetchedQns] = useState<QuestionnaireItem[] | null>(null)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const loadMoreRef = useRef<HTMLDivElement>(null)
@@ -46,16 +40,13 @@ export default function QuestionnairesList({ apiBaseUrl }: { apiBaseUrl: string 
       setApiAlive(false)
       return
     }
-    fetch(`${apiBaseUrl}/articles?short`)
+    fetch(`${apiBaseUrl}/questionnaires?short`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data: { items?: QuestionnaireItem[] }) => {
         const dataItems = data.items ?? []
         setApiAlive(true)
         setFetchedQns(dataItems)
         setAllTags(Array.from(new Set(dataItems.flatMap((r) => r.tags || []))))
-        setAllLocales(
-          Array.from(new Set(dataItems.flatMap((r) => r.available_locales || []))).sort(),
-        )
       })
       .catch(() => setApiAlive(false))
   }, [apiBaseUrl])
@@ -64,23 +55,18 @@ export default function QuestionnairesList({ apiBaseUrl }: { apiBaseUrl: string 
     if (!fetchedQns) return []
     const q = search.trim().toLowerCase()
     return fetchedQns.filter((item) => {
+      if (kindFilters.length > 0 && !kindFilters.includes(item.kind)) return false
       if (tagFilters.length > 0 && !tagFilters.every((t) => item.tags?.includes(t))) return false
       if (excludedTags.length > 0 && excludedTags.some((t) => item.tags?.includes(t))) return false
-      if (
-        localeFilters.length > 0 &&
-        !localeFilters.every((l) => item.available_locales?.includes(l))
-      ) {
-        return false
-      }
       if (!q) return true
       const hay = `${item.title} ${item.summary ?? ''}`.toLowerCase()
       return hay.includes(q)
     })
-  }, [fetchedQns, tagFilters, excludedTags, localeFilters, search])
+  }, [fetchedQns, tagFilters, excludedTags, kindFilters, search])
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
-  }, [tagFilters, excludedTags, localeFilters, search])
+  }, [tagFilters, excludedTags, kindFilters, search])
 
   const visible = filtered.slice(0, visibleCount)
   const hasMore = visibleCount < filtered.length
@@ -114,9 +100,9 @@ export default function QuestionnairesList({ apiBaseUrl }: { apiBaseUrl: string 
     )
   }
 
-  function toggleLocaleFilter(locale: string) {
-    setLocaleFilters((prev) =>
-      prev.includes(locale) ? prev.filter((l) => l !== locale) : [...prev, locale],
+  function toggleKind(kind: QuestionnaireKind) {
+    setKindFilters((prev) =>
+      prev.includes(kind) ? prev.filter((k) => k !== kind) : [...prev, kind],
     )
   }
 
@@ -131,17 +117,21 @@ export default function QuestionnairesList({ apiBaseUrl }: { apiBaseUrl: string 
   return (
     <div className="qns-page">
       <div className="heading">
-        <p>questionnaires!</p>
-        <p className="subtitle">here you can give me your opinion for me to understanding<br/>& pass some funny tests!</p>
+        <p>surveys &amp; tests</p>
+        <p className="subtitle">
+          here you can give me your opinion for me to understanding
+          <br />
+          &amp; pass some funny tests!
+        </p>
       </div>
 
       <div className="content">
         <aside className="filters">
-          <input
-            placeholder="search..."
+          <QnsInput
             className="search"
+            placeholder="search..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
           />
 
           <div className="filter">
@@ -166,18 +156,18 @@ export default function QuestionnairesList({ apiBaseUrl }: { apiBaseUrl: string 
             </div>
           </div>
           <div className="filter">
-            <p>Locales:</p>
+            <p>Type:</p>
             <div className="tags">
-              {allLocales.map((locale) => (
+              {(['test', 'survey'] as const).map((kind) => (
                 <div
-                  key={locale}
+                  key={kind}
                   role="button"
                   tabIndex={0}
-                  onClick={() => toggleLocaleFilter(locale)}
-                  onKeyDown={(e) => e.key === 'Enter' && toggleLocaleFilter(locale)}
-                  className={`tag ${localeFilters.includes(locale) ? 'active' : ''}`}
+                  onClick={() => toggleKind(kind)}
+                  onKeyDown={(e) => e.key === 'Enter' && toggleKind(kind)}
+                  className={`tag ${kindFilters.includes(kind) ? 'active' : ''}`}
                 >
-                  {locale}
+                  {kind}
                 </div>
               ))}
             </div>
@@ -190,7 +180,7 @@ export default function QuestionnairesList({ apiBaseUrl }: { apiBaseUrl: string 
           <div className="qns-main">
             <div className="qns-grid">
               {visible.map((item) => (
-                <Link key={item.id} href={`/qns/${item.id}`} className="qns-card">
+                <Link key={item.id} href={`/questionnaires/${item.id}`} className="qns-card">
                   {item.banner && (
                     <img src={item.banner} alt={item.title} className="banner" />
                   )}
@@ -211,8 +201,8 @@ export default function QuestionnairesList({ apiBaseUrl }: { apiBaseUrl: string 
                     )}
                     <div className="footer">
                       <span>{fmtDate(item.created_at)}</span>
-                      {fmtReading(item.reading_time_seconds) && (
-                        <span>{fmtReading(item.reading_time_seconds)}</span>
+                      {item.est_minutes != null && item.est_minutes > 0 && (
+                        <span>~{item.est_minutes} min</span>
                       )}
                     </div>
                   </div>

@@ -32,7 +32,8 @@
       width: 11rem;
       flex-shrink: 0;
 
-      > .search {
+      > .search,
+      .qns-input.search {
         font-size: 0.875rem;
         width: 100%;
       }

@@ -16,7 +16,8 @@
 	max-width: 64rem;
 }
 
-.admin-shell:has(.article-editor-page) {
+.admin-shell:has(.article-editor-page),
+.admin-shell:has(.qns-editor-page) {
 	max-width: 1300px;
 }
 

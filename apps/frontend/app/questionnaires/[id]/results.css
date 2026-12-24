@@ -1,0 +1,240 @@
+.qns-results-page {
+  > .qns-results-layout {
+    width: 100%;
+    padding: 0 1rem 5rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    align-items: flex-start;
+
+    > .qns-results-main {
+      flex: 1;
+      min-width: 0;
+      max-width: 40rem;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1rem;
+
+      > .results-kicker {
+        font-size: 0.75rem;
+        opacity: 0.5;
+        margin: 0;
+      }
+
+      > .results-title {
+        font-size: 2.5rem;
+        line-height: 1.1;
+        margin: 0;
+      }
+
+      > .results-badge {
+        max-width: 16rem;
+        width: 100%;
+        object-fit: cover;
+      }
+
+      > .results-desc {
+        font-size: 0.9rem;
+        opacity: 0.75;
+        line-height: 1.5;
+        margin: 0;
+      }
+
+      > .results-actions {
+        display: flex;
+        justify-content: center;
+        gap: 1.25rem;
+        font-size: 0.8rem;
+        opacity: 0.65;
+
+        a:hover,
+        .copy-result-btn:hover {
+          opacity: 1;
+        }
+
+        .copy-result-btn {
+          font: inherit;
+          font-size: inherit;
+          background: none;
+          border: none;
+          color: inherit;
+          cursor: pointer;
+          opacity: 0.65;
+          padding: 0;
+        }
+      }
+
+      > .results-radar-section {
+        margin-top: 1.5rem;
+        width: 100%;
+
+        > h2 {
+          font-size: 1rem;
+          margin: 0 0 1rem;
+          opacity: 0.7;
+        }
+      }
+    }
+
+    > .qns-sidebar {
+      width: 24rem;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.qns-take-layout,
+.qns-gate-layout {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  align-items: flex-start;
+
+  > .qns-take-main {
+    flex: 1;
+    min-width: 0;
+    max-width: 40rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+
+    > .qns-question {
+      width: 100%;
+      text-align: center;
+      padding: 0 0 2rem;
+      margin: 0 0 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+
+      > h2 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0 0 1rem;
+        line-height: 1.35;
+      }
+
+      > .qns-slider,
+      > .qns-input {
+        width: 100%;
+        max-width: 22rem;
+        margin: 0 auto;
+      }
+    }
+
+    > .qns-finish {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      width: 100%;
+      max-width: 22rem;
+
+      > .nickname-label {
+        font-size: 0.7rem;
+        opacity: 0.55;
+      }
+
+      > .qns-submit {
+        align-self: center;
+        margin-top: 0.5rem;
+        font: inherit;
+        font-size: 0.85rem;
+        background: transparent;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        opacity: 0.7;
+        padding: 0;
+
+        &:hover:not(:disabled) {
+          opacity: 1;
+        }
+
+        &:disabled {
+          opacity: 0.35;
+          cursor: default;
+        }
+      }
+
+      > .qns-form-error {
+        font-size: 0.75rem;
+        opacity: 0.5;
+        margin: 0;
+      }
+    }
+  }
+
+  > .qns-sidebar {
+    width: 24rem;
+    flex-shrink: 0;
+
+    > .banner {
+      width: 100%;
+      height: 16rem;
+      object-fit: cover;
+      margin-bottom: 1.5rem;
+    }
+
+    > .title-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.5rem;
+
+      > .title {
+        font-size: 2rem;
+        line-height: 1.05;
+      }
+
+      > .recent {
+        font-size: 0.75rem;
+        color: #facc15;
+      }
+    }
+
+    > .summary {
+      font-size: 0.875rem;
+      opacity: 0.7;
+      margin-bottom: 1rem;
+      font-style: italic;
+    }
+
+    > .meta-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.25rem 1rem;
+      font-size: 0.75rem;
+      opacity: 0.6;
+      margin: 1rem 0 0;
+
+      dt {
+        margin: 0;
+        text-transform: lowercase;
+      }
+
+      dd {
+        margin: 0;
+      }
+    }
+  }
+}
+
+@media (max-width: 899px) {
+  .qns-take-layout,
+  .qns-gate-layout,
+  .qns-results-page > .qns-results-layout {
+    flex-direction: column;
+
+    > .qns-sidebar {
+      width: 100%;
+      order: -1;
+    }
+  }
+}

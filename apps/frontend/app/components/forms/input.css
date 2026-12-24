@@ -1,0 +1,25 @@
+.qns-input {
+  > input,
+  > textarea {
+    font-family: inherit;
+    font-size: 0.875rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    outline: none;
+  }
+
+  > input::placeholder,
+  > textarea::placeholder {
+    opacity: 0.45;
+  }
+
+  > textarea {
+    min-height: 5rem;
+    resize: vertical;
+    line-height: 1.4;
+  }
+}
