@@ -2,6 +2,7 @@
 
 import { QuestionnaireItem } from '../types'
 import { isRecent } from '../funcs'
+import './results.css'
 
 function fmtDate(iso: string) {
   const d = new Date(iso)
@@ -17,7 +18,7 @@ export default function QnsMetaSidebar({
   className: string
   completed?: string
 }) {
-  const kindLabel = item.kind === 'test' ? 'personality test' : 'survey'
+  const kindLabel = item.kind === 'test' ? 'test' : 'survey'
   const qCount = item.question_count ?? item.definition?.questions.length ?? 0
   const est = item.est_minutes
 

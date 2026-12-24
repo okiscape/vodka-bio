@@ -5,7 +5,6 @@ import RadarDiagram from '@/app/components/radar/RadarDiagram'
 import { QnsOutcome, QuestionnaireItem } from '../../../types'
 import QnsMetaSidebar from '../../qns-meta-sidebar'
 import CopyResultLink from './copy-link'
-import '../../results.css'
 
 export const dynamic = 'force-dynamic'
 

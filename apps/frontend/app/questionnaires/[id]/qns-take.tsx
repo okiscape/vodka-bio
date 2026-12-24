@@ -87,9 +87,13 @@ export default function QnsTake({
       <div className="qns-take-main">
         {def.questions.map((q, idx) => (
           <section key={q.id} className="qns-question">
-            <h2>
-              {idx + 1}. {q.prompt}
-            </h2>
+            <div className="qns-question-head">
+              <h2>
+                {idx + 1}. {q.prompt}
+              </h2>
+              <p className="qns-question-type">{q.format}</p>
+            </div>
+            <div className="body">
             {q.format === 'radio' && q.options && (
               <QnsRadio
                 name={q.id}
@@ -123,6 +127,7 @@ export default function QnsTake({
                 onChange={(v) => setAnswer(q.id, v)}
               />
             )}
+            </div>
           </section>
         ))}
         <div className="qns-finish">

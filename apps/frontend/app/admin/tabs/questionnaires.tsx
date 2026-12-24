@@ -6,6 +6,16 @@ import QuestionnairesForm from './editing.questionnaires'
 import QuestionnairesAdminList from './list.questionnaires'
 import QuestionnairesStats from './stats.questionnaires'
 
+type Draft = {
+  title: string
+  summary: string
+  banner: string | null
+  tags?: string[]
+  kind: QuestionnaireKind
+  definition: QnsDefinition
+  access?: QuestionnaireItem['access']
+}
+
 export default function QuestionnairesTab({
   apiBaseUrl,
   headers,
@@ -16,17 +26,10 @@ export default function QuestionnairesTab({
   showStatus: (ok: boolean, text: string) => void
 }) {
   const [items, setItems] = useState<QuestionnaireItem[]>([])
-  const [editing, setEditing] = useState<{
-    title: string
-    summary: string
-    banner: string | null
-    tags?: string[]
-    kind: QuestionnaireKind
-    definition: QnsDefinition
-    access?: QuestionnaireItem['access']
-  } | null>(null)
+  const [screen, setScreen] = useState<'list' | 'detail'>('list')
+  const [detailTab, setDetailTab] = useState<'edit' | 'stats'>('edit')
   const [editId, setEditId] = useState<number | null>(null)
-  const [statsItem, setStatsItem] = useState<QuestionnaireItem | null>(null)
+  const [draft, setDraft] = useState<Draft | null>(null)
 
   function load() {
     fetch(`${apiBaseUrl}/questionnaires?short`)
@@ -37,8 +40,15 @@ export default function QuestionnairesTab({
 
   useEffect(load, [])
 
+  function backToList() {
+    setScreen('list')
+    setEditId(null)
+    setDraft(null)
+    setDetailTab('edit')
+  }
+
   function newForm() {
-    setEditing({
+    setDraft({
       title: '',
       summary: '',
       banner: null,
@@ -46,15 +56,16 @@ export default function QuestionnairesTab({
       definition: { questions: [], outcomes: [] },
     })
     setEditId(null)
-    setStatsItem(null)
+    setDetailTab('edit')
+    setScreen('detail')
   }
 
-  async function startEdit(item: QuestionnaireItem) {
+  async function openDetail(item: QuestionnaireItem, tab: 'edit' | 'stats') {
     try {
       const r = await fetch(`${apiBaseUrl}/questionnaires/${item.id}`, { headers: headers() })
       if (!r.ok) throw new Error('load failed')
       const full = (await r.json()).item as QuestionnaireItem
-      setEditing({
+      setDraft({
         title: full.title,
         summary: full.summary ?? '',
         banner: full.banner,
@@ -64,15 +75,11 @@ export default function QuestionnairesTab({
         access: full.access,
       })
       setEditId(full.id)
-      setStatsItem(null)
+      setDetailTab(tab)
+      setScreen('detail')
     } catch (e: unknown) {
       showStatus(false, e instanceof Error ? e.message : 'failed to load')
     }
-  }
-
-  function cancelEdit() {
-    setEditing(null)
-    setEditId(null)
   }
 
   async function save(data: {
@@ -96,7 +103,7 @@ export default function QuestionnairesTab({
       throw new Error(d.message || 'save failed')
     }
     showStatus(true, editId ? 'updated' : 'created')
-    cancelEdit()
+    backToList()
     load()
   }
 
@@ -114,36 +121,35 @@ export default function QuestionnairesTab({
     }
   }
 
-  if (statsItem) {
+  if (screen === 'detail' && draft) {
+    const canStats = editId != null
     return (
-      <QuestionnairesStats
-        apiBaseUrl={apiBaseUrl}
-        headers={headers}
-        item={statsItem}
-        onBack={() => setStatsItem(null)}
-      />
-    )
-  }
-
-  if (editing) {
-    return (
-      <QuestionnairesForm
-        editId={editId}
-        initial={editing}
-        onSave={save}
-        onCancel={cancelEdit}
-        onOpenStats={
-          editId
-            ? () => {
-                const found = items.find((i) => i.id === editId)
-                if (found) {
-                  cancelEdit()
-                  setStatsItem(found)
-                }
-              }
-            : undefined
-        }
-      />
+      <>
+        <div hidden={detailTab !== 'edit'}>
+          <QuestionnairesForm
+            editId={editId}
+            initial={draft}
+            detailTab={detailTab}
+            canStats={canStats}
+            onDetailTabChange={setDetailTab}
+            onSave={save}
+            onCancel={backToList}
+          />
+        </div>
+        {canStats && (
+          <div hidden={detailTab !== 'stats'}>
+            <QuestionnairesStats
+              apiBaseUrl={apiBaseUrl}
+              headers={headers}
+              itemId={editId!}
+              draft={draft}
+              detailTab={detailTab}
+              onDetailTabChange={setDetailTab}
+              onCancel={backToList}
+            />
+          </div>
+        )}
+      </>
     )
   }
 
@@ -151,8 +157,8 @@ export default function QuestionnairesTab({
     <QuestionnairesAdminList
       items={items}
       onNew={newForm}
-      onEdit={startEdit}
-      onStats={setStatsItem}
+      onEdit={(item) => openDetail(item, 'edit')}
+      onStats={(item) => openDetail(item, 'stats')}
       onRemove={remove}
     />
   )

@@ -43,12 +43,74 @@ function ensureQuestions(def: QnsDefinition): QnsQuestion[] {
   }))
 }
 
+function parseWeight(raw: string): number {
+  const t = raw.trim()
+  if (t === '' || t === '-') return 0
+  const n = parseInt(t, 10)
+  return Number.isFinite(n) ? n : 0
+}
+
+function weightDisplay(w: Record<string, number> | undefined, outcomeId: string): string {
+  const v = w?.[outcomeId]
+  return v === undefined || v === 0 ? '' : String(v)
+}
+
+function OutcomeWeightTable({
+  rowLabel,
+  rows,
+  outcomes,
+  getWeights,
+  onWeight,
+}: {
+  rowLabel: string
+  rows: { id: string; label: string }[]
+  outcomes: QnsOutcome[]
+  getWeights: (rowId: string) => Record<string, number> | undefined
+  onWeight: (rowId: string, outcomeId: string, raw: string) => void
+}) {
+  if (!outcomes.length || !rows.length) return null
+  return (
+    <div className="qns-weight-table-wrap">
+      <table className="qns-weight-table">
+        <thead>
+          <tr>
+            <th>{rowLabel}</th>
+            {outcomes.map((o) => (
+              <th key={o.id}>{o.title || o.id.slice(0, 6)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <td className="option-label">{row.label || '—'}</td>
+              {outcomes.map((o) => (
+                <td key={o.id}>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={weightDisplay(getWeights(row.id), o.id)}
+                    placeholder="0"
+                    onChange={(e) => onWeight(row.id, o.id, e.target.value)}
+                  />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 export default function QuestionnairesForm({
   editId,
   initial,
+  detailTab,
+  canStats,
+  onDetailTabChange,
   onSave,
   onCancel,
-  onOpenStats,
 }: {
   editId: number | null
   initial: {
@@ -60,6 +122,9 @@ export default function QuestionnairesForm({
     definition: QnsDefinition
     access?: QuestionnaireAccessField[]
   }
+  detailTab: 'edit' | 'stats'
+  canStats: boolean
+  onDetailTabChange: (tab: 'edit' | 'stats') => void
   onSave: (data: {
     title: string
     summary: string | null
@@ -70,7 +135,6 @@ export default function QuestionnairesForm({
     access: { id: string; hint: string; case_sensitive: boolean; secrets: string[] }[]
   }) => Promise<void>
   onCancel: () => void
-  onOpenStats?: () => void
 }) {
   const [title, setTitle] = useState(initial.title)
   const [summary, setSummary] = useState(initial.summary)
@@ -155,9 +219,10 @@ export default function QuestionnairesForm({
     updateQuestion(qi, { options: opts })
   }
 
-  function setOptionWeight(qi: number, oi: number, outcomeId: string, raw: string) {
-    const n = parseInt(raw, 10)
-    const val = Number.isFinite(n) ? n : 0
+  function setOptionWeight(qi: number, optionId: string, outcomeId: string, raw: string) {
+    const oi = questions[qi].options?.findIndex((o) => o.id === optionId) ?? -1
+    if (oi < 0) return
+    const val = parseWeight(raw)
     const w = { ...(questions[qi].options?.[oi].weights ?? {}), [outcomeId]: val }
     updateOption(qi, oi, { weights: w })
   }
@@ -180,11 +245,10 @@ export default function QuestionnairesForm({
     updateQuestion(qi, { stepLabels: steps })
   }
 
-  function setStepWeight(qi: number, si: number, outcomeId: string, raw: string) {
-    const n = parseInt(raw, 10)
-    const val = Number.isFinite(n) ? n : 0
-    const w = { ...(questions[qi].stepLabels?.[si].weights ?? {}), [outcomeId]: val }
-    updateStep(qi, si, { weights: w })
+  function setStepWeight(qi: number, stepIndex: number, outcomeId: string, raw: string) {
+    const val = parseWeight(raw)
+    const w = { ...(questions[qi].stepLabels?.[stepIndex].weights ?? {}), [outcomeId]: val }
+    updateStep(qi, stepIndex, { weights: w })
   }
 
   function removeStep(qi: number, si: number) {
@@ -250,32 +314,37 @@ export default function QuestionnairesForm({
               </div>
               {outcomes.map((o, i) => (
                 <div key={o.id} className="qns-outcome-card">
-                  <div className="card-head">
-                    <span className="card-title">outcome {i + 1}</span>
-                    <button
-                      type="button"
-                      className="text-xs opacity-40 hover:opacity-100"
-                      onClick={() => removeOutcome(i)}
-                    >
-                      delete
-                    </button>
+                  <div className="qns-outcome-body">
+                    <div className="qns-outcome-preview">
+                      {o.image ? <img src={o.image} alt="" /> : <div className="placeholder">1:1</div>}
+                    </div>
+                    <div className="qns-outcome-fields">
+                      <div className='title-delete'>
+                        <input
+                          placeholder="result title"
+                          value={o.title}
+                          onChange={(e) => updateOutcome(i, { title: e.target.value })}
+                        />
+                        <button
+                          type="button"
+                          className="text-xs opacity-40 hover:opacity-100"
+                          onClick={() => removeOutcome(i)}
+                        >
+                          delete
+                        </button>
+                      </div>
+                      <input
+                        placeholder="badge image url"
+                        value={o.image ?? ''}
+                        onChange={(e) => updateOutcome(i, { image: e.target.value || null })}
+                      />
+                      <textarea
+                        placeholder="result description"
+                        value={o.description}
+                        onChange={(e) => updateOutcome(i, { description: e.target.value })}
+                      />
+                    </div>
                   </div>
-                  {o.image && <img src={o.image} alt="" className="w-full max-h-32 object-cover opacity-80" />}
-                  <input
-                    placeholder="result title"
-                    value={o.title}
-                    onChange={(e) => updateOutcome(i, { title: e.target.value })}
-                  />
-                  <input
-                    placeholder="badge image url"
-                    value={o.image ?? ''}
-                    onChange={(e) => updateOutcome(i, { image: e.target.value || null })}
-                  />
-                  <textarea
-                    placeholder="result description"
-                    value={o.description}
-                    onChange={(e) => updateOutcome(i, { description: e.target.value })}
-                  />
                 </div>
               ))}
             </section>
@@ -294,7 +363,23 @@ export default function QuestionnairesForm({
             {questions.map((q, qi) => (
               <div key={q.id} className="qns-question-card">
                 <div className="card-head">
-                  <span className="card-title">q{qi + 1} · format:</span>
+                  <span className="card-title">
+                    q{qi + 1} - format:
+
+                    <div className="qns-format-row">
+                      {formats.map((f) => (
+                        <button
+                          key={f}
+                          type="button"
+                          className={q.format === f ? 'active' : ''}
+                          onClick={() => setQuestionFormat(qi, f)}
+                        >
+                          {f}
+                        </button>
+                      ))}
+                    </div>
+                  </span>
+
                   <button
                     type="button"
                     className="text-xs opacity-40 hover:opacity-100"
@@ -302,18 +387,6 @@ export default function QuestionnairesForm({
                   >
                     delete
                   </button>
-                </div>
-                <div className="qns-format-row">
-                  {formats.map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      className={q.format === f ? 'active' : ''}
-                      onClick={() => setQuestionFormat(qi, f)}
-                    >
-                      {f}
-                    </button>
-                  ))}
                 </div>
                 <input
                   placeholder="question prompt"
@@ -324,44 +397,44 @@ export default function QuestionnairesForm({
                 {(q.format === 'radio' || q.format === 'checkbox') && (
                   <div className="qns-options-block">
                     <span className="subhead">options:</span>
-                    {(q.options ?? []).map((opt, oi) => (
-                      <div key={opt.id} className="qns-option-row">
-                        <input
-                          type="text"
-                          placeholder="option label"
-                          value={opt.label}
-                          onChange={(e) => updateOption(qi, oi, { label: e.target.value })}
-                        />
-                        {isTest &&
-                          outcomes.map((o) => (
-                            <span key={o.id} className="weight">
-                              <span title={o.title}>{o.title || o.id.slice(0, 4)}</span>
-                              <input
-                                type="text"
-                                inputMode="numeric"
-                                value={opt.weights?.[o.id] ?? 0}
-                                onChange={(e) => setOptionWeight(qi, oi, o.id, e.target.value)}
-                              />
-                            </span>
-                          ))}
-                        <button
-                          type="button"
-                          className="text-xs opacity-40"
-                          onClick={() => removeOption(qi, oi)}
-                        >
-                          ×
-                        </button>
-                      </div>
-                    ))}
+                    <div className="qns-options-row">
+                      {(q.options ?? []).map((opt, oi) => (
+                        <div key={opt.id} className="qns-option-chip">
+                          <input
+                            type="text"
+                            className="qns-choice-input"
+                            placeholder="option label"
+                            value={opt.label}
+                            onChange={(e) => updateOption(qi, oi, { label: e.target.value })}
+                          />
+                          <button type="button" onClick={() => removeOption(qi, oi)}>
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                     <button type="button" className="text-xs opacity-40 hover:opacity-100" onClick={() => addOption(qi)}>
                       + option
                     </button>
+                    {isTest && (
+                      <OutcomeWeightTable
+                        rowLabel="option"
+                        rows={(q.options ?? []).map((o) => ({ id: o.id, label: o.label }))}
+                        outcomes={outcomes}
+                        getWeights={(optionId) =>
+                          (q.options ?? []).find((o) => o.id === optionId)?.weights
+                        }
+                        onWeight={(optionId, outcomeId, raw) =>
+                          setOptionWeight(qi, optionId, outcomeId, raw)
+                        }
+                      />
+                    )}
                   </div>
                 )}
 
                 {q.format === 'slider' && (
                   <div className="qns-slider-block">
-                    <div className="qns-option-row">
+                    <div className="qns-step-row">
                       <span className="opacity-50 text-xs">min</span>
                       <input
                         type="number"
@@ -405,18 +478,7 @@ export default function QuestionnairesForm({
                           value={step.label}
                           onChange={(e) => updateStep(qi, si, { label: e.target.value })}
                         />
-                        {isTest &&
-                          outcomes.map((o) => (
-                            <span key={o.id} className="weight">
-                              <input
-                                type="text"
-                                inputMode="numeric"
-                                value={step.weights?.[o.id] ?? 0}
-                                onChange={(e) => setStepWeight(qi, si, o.id, e.target.value)}
-                              />
-                            </span>
-                          ))}
-                        <button type="button" className="text-xs opacity-40" onClick={() => removeStep(qi, si)}>
+                        <button type="button" onClick={() => removeStep(qi, si)}>
                           ×
                         </button>
                       </div>
@@ -424,6 +486,20 @@ export default function QuestionnairesForm({
                     <button type="button" className="text-xs opacity-40 hover:opacity-100" onClick={() => addStepLabel(qi)}>
                       + step range
                     </button>
+                    {isTest && (
+                      <OutcomeWeightTable
+                        rowLabel="step"
+                        rows={(q.stepLabels ?? []).map((s, idx) => ({
+                          id: String(idx),
+                          label: `${s.from}–${s.to}${s.label ? ` · ${s.label}` : ''}`,
+                        }))}
+                        outcomes={outcomes}
+                        getWeights={(rowId) => q.stepLabels?.[Number(rowId)]?.weights}
+                        onWeight={(rowId, outcomeId, raw) =>
+                          setStepWeight(qi, Number(rowId), outcomeId, raw)
+                        }
+                      />
+                    )}
                   </div>
                 )}
 
@@ -546,10 +622,20 @@ export default function QuestionnairesForm({
             ))}
           </div>
 
-          {editId && onOpenStats && (
+          {canStats && (
             <div className="meta-links">
-              <span className="opacity-100">edit</span>
-              <button type="button" onClick={onOpenStats}>
+              <button
+                type="button"
+                className={detailTab === 'edit' ? 'active' : ''}
+                onClick={() => onDetailTabChange('edit')}
+              >
+                edit
+              </button>
+              <button
+                type="button"
+                className={detailTab === 'stats' ? 'active' : ''}
+                onClick={() => onDetailTabChange('stats')}
+              >
                 statistics
               </button>
             </div>

@@ -1,6 +1,5 @@
 .qns-radio {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 0.5rem;
   width: 100%;
@@ -12,14 +11,12 @@
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    width: 100%;
-    max-width: 22rem;
+    min-width: 5rem;
     padding: 0.5rem 0.75rem;
     cursor: pointer;
     font-size: 0.875rem;
     opacity: 0.55;
     user-select: none;
-    overflow: hidden;
     border: 1px solid #222;
     background-color: #010101;
     color: inherit;
@@ -63,7 +60,6 @@
       height: 1px;
       padding: 0;
       margin: -1px;
-      overflow: hidden;
       clip: rect(0, 0, 0, 0);
       white-space: nowrap;
       border: 0;
