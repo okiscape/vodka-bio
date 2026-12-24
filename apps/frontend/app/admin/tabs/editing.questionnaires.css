@@ -1,0 +1,567 @@
+.qns-editor-page {
+  display: flex;
+  flex-direction: column;
+  width: 1300px;
+  max-width: 1300px;
+  gap: 24px;
+  font-family: "Montserrat", sans-serif;
+}
+
+.qns-editor-page button,
+.qns-editor-page > .heading,
+.qns-editor-page .title,
+.qns-editor-page .outcome > .body > .fields > .row > input,
+.qns-editor-page .question > input.prompt,
+.qns-editor-page .stats > .section > .q > .prompt {
+  font-family: "Montserrat Underline", "Montserrat", sans-serif;
+}
+
+.qns-editor-page > .heading {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.qns-editor-page .article-editor > .content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.qns-editor-page .article-editor > .content.stats {
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.qns-editor-page .block {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  > .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    > .label {
+      font-size: 0.75rem;
+      opacity: 0.45;
+      text-transform: lowercase;
+    }
+  }
+}
+
+.qns-editor-page .outcome {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 20px;
+
+  > .body {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+
+    > .preview {
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+      overflow: hidden;
+
+      > img {
+        width: 112px;
+        height: 112px;
+        object-fit: cover;
+        display: block;
+      }
+
+      > .placeholder {
+        display: none;
+      }
+    }
+
+    > .fields {
+      width: 520px;
+      display: flex;
+      flex-direction: column;
+
+      > .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      > input,
+      > .row > input,
+      > textarea {
+        width: 520px;
+        font-size: 0.875rem;
+        padding: 0;
+        background: transparent;
+        border: none;
+        color: inherit;
+        font-family: inherit;
+      }
+
+      > .row > input {
+        width: 440px;
+        font-family: "Montserrat Underline", "Montserrat", sans-serif;
+      }
+
+      > textarea {
+        min-height: 48px;
+        resize: vertical;
+        opacity: 0.75;
+      }
+    }
+  }
+}
+
+.qns-editor-page .question {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 20px;
+
+  > .slider > .steps > .item > input {
+    width: 1rem;
+  }
+
+  > .head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+
+    > .title {
+      display: flex;
+      align-items: center;
+      font-size: 0.8rem;
+      opacity: 0.55;
+    }
+  }
+
+  > input {
+    width: 640px;
+    font-size: 0.875rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  > input.prompt {
+    font-family: "Montserrat Underline", "Montserrat", sans-serif;
+  }
+}
+
+.qns-editor-page .formats {
+  display: flex;
+  gap: 8px;
+
+  > button {
+    font-family: "Montserrat Underline", "Montserrat", sans-serif;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.4;
+  }
+
+  > button.active {
+    opacity: 1;
+  }
+
+  > button:hover {
+    opacity: 0.85;
+  }
+}
+
+.qns-editor-page .options,
+.qns-editor-page .slider {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.qns-editor-page .options > .row,
+.qns-editor-page .slider > .steps {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+
+  > .subhead {
+    font-size: 0.7rem;
+    opacity: 0.4;
+    padding-bottom: 6px;
+  }
+}
+
+.qns-editor-page .options > .row > .item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 6px;
+  width: 180px;
+
+  > input {
+    width: 156px;
+    font-size: 0.8rem;
+    padding: 2px 0 6px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  > input:focus {
+    outline: none;
+    border-bottom-color: rgba(255, 255, 255, 0.45);
+  }
+
+  > button {
+    font-family: "Montserrat Underline", "Montserrat", sans-serif;
+    font-size: 0.85rem;
+    padding: 0 0 6px;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.4;
+  }
+
+  > button:hover {
+    opacity: 0.9;
+  }
+}
+
+.qns-editor-page .slider > .bounds {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 12px;
+
+  > label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 48px;
+
+    > span {
+      font-size: 0.7rem;
+      opacity: 0.4;
+    }
+
+    > input {
+      width: 48px;
+      font-size: 0.75rem;
+      padding: 0 0 4px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      color: inherit;
+      font-family: inherit;
+    }
+  }
+
+  > label.text {
+    width: 160px;
+
+    > input {
+      width: 160px;
+      font-size: 0.8rem;
+    }
+  }
+}
+
+.qns-editor-page .slider > .steps > .item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 6px;
+  width: 108px;
+  font-size: 0.75rem;
+
+  > input {
+    width: 40px;
+    font-size: 0.75rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  > button {
+    font-family: "Montserrat Underline", "Montserrat", sans-serif;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.4;
+    padding: 0 0 6px;
+  }
+}
+
+.qns-editor-page .weights {
+  width: 640px;
+  overflow-x: auto;
+  margin-top: 6px;
+
+  > table {
+    width: 640px;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+  }
+
+  > table th {
+    font-weight: 500;
+    text-align: left;
+    opacity: 0.45;
+    padding: 6px 8px 6px 0;
+    border: none;
+    text-transform: lowercase;
+  }
+
+  > table td {
+    padding: 6px 8px 6px 0;
+    border: none;
+    vertical-align: bottom;
+  }
+
+  > table tbody tr + tr td {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  > table td.label {
+    width: 140px;
+    opacity: 0.65;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 16px;
+  }
+
+  > table td input {
+    width: 44px;
+    font-size: 0.75rem;
+    text-align: center;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  > table th:not(:first-child),
+  > table td:not(:first-child) {
+    text-align: center;
+  }
+}
+
+.qns-editor-page .hint {
+  font-size: 0.7rem;
+  opacity: 0.4;
+  font-style: italic;
+  margin: 0;
+}
+
+.qns-editor-page .article-editor > .meta > .title {
+  font-family: "Montserrat Underline", "Montserrat", sans-serif;
+}
+
+.qns-editor-page .article-editor > .meta > .kind-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 0.75rem;
+
+  > span {
+    opacity: 0.4;
+  }
+
+  > button {
+    font-family: "Montserrat Underline", "Montserrat", sans-serif;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.45;
+    padding: 0;
+  }
+
+  > button.active {
+    opacity: 1;
+  }
+}
+
+.qns-editor-page .article-editor > .meta > .meta-links {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  font-size: 0.75rem;
+
+  > button {
+    font-family: "Montserrat Underline", "Montserrat", sans-serif;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+    opacity: 0.45;
+  }
+
+  > button.active,
+  > button:hover {
+    opacity: 1;
+  }
+}
+
+.qns-editor-page .article-editor > .meta > .access-note {
+  font-size: 0.7rem;
+  opacity: 0.45;
+  margin-top: 8px;
+}
+
+.qns-editor-page .stats > .section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 640px;
+}
+
+.qns-editor-page .stats > .section > .title {
+  font-size: 0.75rem;
+  opacity: 0.45;
+  margin: 0;
+  text-transform: lowercase;
+}
+
+.qns-editor-page .stats > .section > .empty {
+  font-size: 0.75rem;
+  opacity: 0.4;
+  margin: 0;
+}
+
+.qns-editor-page .stats > .section > .q {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 640px;
+
+  > .prompt {
+    font-size: 0.8rem;
+    opacity: 0.85;
+    margin: 0;
+  }
+
+  > .empty {
+    font-size: 0.75rem;
+    opacity: 0.4;
+    margin: 0;
+  }
+
+  > ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  > ol > li {
+    display: flex;
+    gap: 16px;
+    font-size: 0.75rem;
+    opacity: 0.7;
+  }
+
+  > ol > li > .n {
+    width: 24px;
+    opacity: 0.5;
+  }
+}
+
+.qns-editor-page .stats > .section > .list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 640px;
+}
+
+.qns-editor-page .stats > .section > .list > .item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 640px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+
+  > .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  > .head > .who {
+    font-size: 0.8rem;
+    margin: 0;
+    display: flex;
+    gap: 12px;
+  }
+
+  > .head > .who > .when {
+    font-size: 0.7rem;
+    opacity: 0.45;
+  }
+
+  > .head > button {
+    font-family: "Montserrat Underline", "Montserrat", sans-serif;
+    font-size: 0.7rem;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+    opacity: 0.4;
+  }
+
+  > .head > button:hover {
+    opacity: 0.9;
+  }
+
+  > .answers {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  > .answers > p {
+    display: flex;
+    gap: 12px;
+    margin: 0;
+    font-size: 0.75rem;
+  }
+
+  > .answers > p > .q {
+    width: 220px;
+    flex-shrink: 0;
+    opacity: 0.4;
+  }
+
+  > .answers > p > .a {
+    width: 400px;
+    opacity: 0.8;
+  }
+}

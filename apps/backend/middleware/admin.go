@@ -18,6 +18,18 @@ func isArticleUnlockPath(path string) bool {
 	return ok && id != "" && suffix == "unlock"
 }
 
+func isQuestionnairePublicPost(path string) bool {
+	rest, ok := strings.CutPrefix(path, "/api/questionnaires/")
+	if !ok {
+		return false
+	}
+	id, suffix, ok := strings.Cut(rest, "/")
+	if !ok || id == "" {
+		return false
+	}
+	return suffix == "unlock" || suffix == "submit"
+}
+
 func RequireAdmin(cfg config.Config) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -32,6 +44,10 @@ func RequireAdmin(cfg config.Config) func(http.Handler) http.Handler {
 				return
 			}
 			if method == http.MethodPost && isArticleUnlockPath(path) {
+				next.ServeHTTP(w, r)
+				return
+			}
+			if method == http.MethodPost && isQuestionnairePublicPost(path) {
 				next.ServeHTTP(w, r)
 				return
 			}

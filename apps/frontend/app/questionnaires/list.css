@@ -1,0 +1,186 @@
+.qns-page,
+.qns-item-page {
+  font-family: "Montserrat", sans-serif;
+}
+
+.qns-page button,
+.qns-item-page button,
+.qns-page > .heading > p:first-child,
+.qns-page .title,
+.qns-item-page .title,
+.qns-item-page .results-title,
+.qns-item-page h1,
+.qns-item-page h2,
+.qns-item-page > .back {
+  font-family: "Montserrat Underline", "Montserrat", sans-serif;
+}
+
+.qns-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1300px;
+  min-height: 900px;
+  margin: 0 auto;
+  padding: 1rem 1rem 5rem;
+
+  > .heading {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+    margin: 2rem 0 1.5rem;
+
+    > .subtitle {
+      margin-bottom: 0;
+      font-size: 1.125rem;
+      line-height: 1.75rem;
+      opacity: 0.6;
+    }
+  }
+
+  > .content {
+    display: flex;
+    gap: 2.5rem;
+    align-items: flex-start;
+
+    > .filters {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      width: 11rem;
+      flex-shrink: 0;
+
+      > .search,
+      .qns-input.search {
+        font-size: 0.875rem;
+        width: 100%;
+      }
+
+      > .filter {
+        > .tags {
+          margin-left: 5px;
+          display: flex;
+          flex-direction: column;
+          gap: 0;
+
+          > .tag {
+            opacity: 0.5;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.875rem;
+
+            &.active {
+              opacity: 1;
+            }
+
+            &.excluded {
+              opacity: 1;
+              text-decoration: line-through;
+            }
+          }
+        }
+      }
+    }
+
+    > .qns-main {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
+
+.qns-error,
+.qns-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.qns-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.qns-load-more {
+  height: 1px;
+}
+
+.qns-card {
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.qns-card .banner {
+  width: 100%;
+  height: 10rem;
+  object-fit: cover;
+}
+
+.qns-card .body {
+  padding: 0.75rem 0;
+}
+
+.qns-card .header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.qns-card .title {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.qns-card .recent {
+  font-size: 0.65rem;
+  line-height: 1;
+  color: #facc15;
+  flex-shrink: 0;
+  padding-top: 0.2rem;
+}
+
+.qns-card .summary {
+  font-size: 0.8rem;
+  line-height: 1.25rem;
+  opacity: 0.6;
+  margin-bottom: 0.35rem;
+}
+
+.qns-card .footer {
+  display: flex;
+  justify-content: space-between;
+  opacity: 0.5;
+  font-size: 0.7rem;
+  line-height: 1rem;
+}
+
+@media (min-width: 900px) {
+  .qns-page > .content > .filters {
+    position: sticky;
+    top: 5rem;
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 899px) {
+  .qns-page > .content {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .qns-page > .content > .filters,
+  .qns-page > .content > .qns-main,
+  .qns-grid,
+  .qns-card {
+    width: 100%;
+    > .banner {
+      height: 250px
+    }
+  }
+
+  .qns-grid {
+    grid-template-columns: 1fr;
+  }
+}

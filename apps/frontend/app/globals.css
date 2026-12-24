@@ -26,6 +26,11 @@ body, .main-page {
   box-sizing: border-box;
 }
 
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 h1 {
   font-size: 1.5rem;
   margin: 0 0 0.5rem;

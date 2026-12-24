@@ -38,6 +38,8 @@ func TestLiveAPI(t *testing.T) {
 		"/articles",
 		"/articles?short",
 		"/status",
+		"/questionnaires",
+		"/questionnaires?short",
 		"/last_update",
 		"/scrobbles/nowplaying",
 	}

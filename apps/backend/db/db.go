@@ -41,6 +41,18 @@ func Init(ctx context.Context) error {
 	defer client.Release()
 
 	stmts := []string{
+		`CREATE OR REPLACE FUNCTION safe_jsonb_from_text(t text) RETURNS jsonb
+		LANGUAGE plpgsql IMMUTABLE AS $$
+		BEGIN
+			IF t IS NULL OR btrim(t) = '' THEN
+				RETURN NULL;
+			END IF;
+			RETURN btrim(t)::jsonb;
+		EXCEPTION
+			WHEN invalid_text_representation THEN
+				RETURN NULL;
+		END;
+		$$`,
 		`DO $$ BEGIN
 			IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'ratings')
 			   AND NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'articles') THEN
@@ -74,7 +86,7 @@ func Init(ctx context.Context) error {
 		`UPDATE articles
 		SET content = (
 			SELECT jsonb_build_object(
-				'default', COALESCE(NULLIF(btrim(content::jsonb->>'default'), ''), 'en'),
+				'default', COALESCE(NULLIF(btrim(safe_jsonb_from_text(content)->>'default'), ''), 'en'),
 				'locales', COALESCE(
 					(
 						SELECT jsonb_object_agg(
@@ -85,7 +97,7 @@ func Init(ctx context.Context) error {
 								CASE WHEN jsonb_typeof(e.value) = 'string' THEN e.value #>> '{}' ELSE '' END
 							)
 						)
-						FROM jsonb_each(content::jsonb->'locales') AS e
+						FROM jsonb_each(safe_jsonb_from_text(content)->'locales') AS e
 					),
 					'{}'::jsonb
 				)
@@ -93,10 +105,9 @@ func Init(ctx context.Context) error {
 		)
 		WHERE content IS NOT NULL
 		AND btrim(content) <> ''
-		AND left(btrim(content), 1) = '{'
-		AND (content::jsonb ? 'locales')
+		AND safe_jsonb_from_text(content) ? 'locales'
 		AND EXISTS (
-			SELECT 1 FROM jsonb_each(content::jsonb->'locales') AS e
+			SELECT 1 FROM jsonb_each(safe_jsonb_from_text(content)->'locales') AS e
 			WHERE jsonb_typeof(e.value) = 'object'
 		)`,
 		`UPDATE articles
@@ -106,7 +117,26 @@ func Init(ctx context.Context) error {
 		)::text
 		WHERE content IS NOT NULL
 		AND btrim(content) <> ''
-		AND (left(btrim(content), 1) <> '{' OR NOT (content::jsonb ? 'locales'))`,
+		AND left(btrim(content), 1) <> '{'`,
+		`UPDATE articles
+		SET content = jsonb_build_object(
+			'default', 'en',
+			'locales', jsonb_build_object('en', content)
+		)::text
+		WHERE content IS NOT NULL
+		AND btrim(content) <> ''
+		AND left(btrim(content), 1) = '{'
+		AND safe_jsonb_from_text(content) IS NOT NULL
+		AND NOT (safe_jsonb_from_text(content) ? 'locales')`,
+		`UPDATE articles
+		SET content = jsonb_build_object(
+			'default', 'en',
+			'locales', jsonb_build_object('en', content)
+		)::text
+		WHERE content IS NOT NULL
+		AND btrim(content) <> ''
+		AND left(btrim(content), 1) = '{'
+		AND safe_jsonb_from_text(content) IS NULL`,
 		`CREATE TABLE IF NOT EXISTS site_info (
 			id INTEGER PRIMARY KEY DEFAULT 1,
 			about JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -161,6 +191,34 @@ func Init(ctx context.Context) error {
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)`,
+		`CREATE TABLE IF NOT EXISTS questionnaires (
+			id SERIAL PRIMARY KEY,
+			title TEXT NOT NULL,
+			summary TEXT,
+			banner TEXT,
+			tags TEXT[],
+			kind TEXT NOT NULL DEFAULT 'survey',
+			definition JSONB NOT NULL DEFAULT '{"questions":[]}'::jsonb,
+			access JSONB NOT NULL DEFAULT '[]'::jsonb,
+			stats JSONB NOT NULL DEFAULT '{}'::jsonb,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+		`CREATE TABLE IF NOT EXISTS questionnaire_submissions (
+			id SERIAL PRIMARY KEY,
+			questionnaire_id INTEGER NOT NULL REFERENCES questionnaires(id) ON DELETE CASCADE,
+			ip_address TEXT NOT NULL DEFAULT '',
+			nickname VARCHAR(20),
+			answers JSONB NOT NULL DEFAULT '{}'::jsonb,
+			outcome_id TEXT,
+			outcome_scores JSONB,
+			share_token TEXT NOT NULL UNIQUE,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS questionnaire_submissions_qid_ip
+		 ON questionnaire_submissions (questionnaire_id, ip_address)
+		 WHERE ip_address <> ''`,
 	}
 	for _, stmt := range stmts {
 		if _, err := client.Exec(ctx, stmt); err != nil {
