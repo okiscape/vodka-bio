@@ -1,3 +1,20 @@
+.qns-page,
+.qns-item-page {
+  font-family: "Montserrat", sans-serif;
+}
+
+.qns-page button,
+.qns-item-page button,
+.qns-page > .heading > p:first-child,
+.qns-page .title,
+.qns-item-page .title,
+.qns-item-page .results-title,
+.qns-item-page h1,
+.qns-item-page h2,
+.qns-item-page > .back {
+  font-family: "Montserrat Underline", "Montserrat", sans-serif;
+}
+
 .qns-page {
   display: flex;
   flex-direction: column;

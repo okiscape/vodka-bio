@@ -11,12 +11,12 @@ function fmtDate(iso: string) {
 
 export default function QnsMetaSidebar({
   item,
-  className,
+  className = '',
   completed,
   hideEst,
 }: {
   item: QuestionnaireItem
-  className: string
+  className?: string
   completed?: string
   hideEst?: boolean
 }) {
@@ -25,7 +25,7 @@ export default function QnsMetaSidebar({
   const est = hideEst ? null : item.est_minutes
 
   return (
-    <aside className={`qns-sidebar meta ${className}`}>
+    <aside className={`qns-sidebar meta ${className}`.trim()}>
       {item.banner && <img src={item.banner} alt={item.title} className="banner" />}
       <div className="title-row">
         <p className="title">{item.title}</p>

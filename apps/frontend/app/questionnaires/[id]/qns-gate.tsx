@@ -1,12 +1,9 @@
 'use client'
 
 import { FormEvent, useState } from 'react'
-import { Montserrat } from 'next/font/google'
 import { QuestionnaireAccessField, QuestionnaireItem } from '../types'
 import QnsMetaSidebar from './qns-meta-sidebar'
 import QnsTake from './qns-take'
-
-const montserrat = Montserrat({ weight: '400', subsets: ['latin'] })
 
 export default function QnsGate({
   apiBaseUrl,
@@ -75,7 +72,7 @@ export default function QnsGate({
         unlock
       </button>
     </form>
-    <QnsMetaSidebar item={preview} className={montserrat.className} />
+    <QnsMetaSidebar item={preview} />
   </div>
   )
 }

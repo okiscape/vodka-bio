@@ -96,6 +96,15 @@ type existingSubmission struct {
 	OutcomeScores json.RawMessage `db:"outcome_scores"`
 }
 
+type statsSubmission struct {
+	ID        int             `json:"id" db:"id"`
+	Nickname  *string         `json:"nickname" db:"nickname"`
+	Answers   json.RawMessage `json:"answers" db:"answers"`
+	OutcomeID *string         `json:"outcome_id" db:"outcome_id"`
+	CreatedAt time.Time       `json:"created_at" db:"created_at"`
+	UpdatedAt time.Time       `json:"updated_at" db:"updated_at"`
+}
+
 func parseDefinition(raw json.RawMessage) qDefinition {
 	var def qDefinition
 	if len(raw) > 0 {
@@ -762,11 +771,32 @@ func QuestionnairesStats(w http.ResponseWriter, r *http.Request) {
 	}
 	stats := parseStats(item.StatsRaw)
 	def := parseDefinition(item.Definition)
+
+	subRows, err := db.Query(r.Context(),
+		`SELECT id, nickname, answers, outcome_id, created_at, updated_at
+		 FROM questionnaire_submissions
+		 WHERE questionnaire_id = $1
+		 ORDER BY created_at DESC`, id)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+	defer subRows.Close()
+	subs, err := pgx.CollectRows(subRows, pgx.RowToStructByName[statsSubmission])
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+	if subs == nil {
+		subs = []statsSubmission{}
+	}
+
 	httputil.OK(w, map[string]any{
 		"ok":                 true,
 		"item":               item,
 		"stats":              stats,
 		"community_averages": communityAverages(stats, def),
+		"completions":        subs,
 	})
 }
 

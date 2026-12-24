@@ -9,6 +9,10 @@
     height: auto;
   }
 
+  > svg text {
+    font-family: "Montserrat Underline", "Montserrat", sans-serif;
+  }
+
   > .radar-legend {
     display: flex;
     flex-wrap: wrap;

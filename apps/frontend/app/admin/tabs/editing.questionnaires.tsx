@@ -70,8 +70,8 @@ function OutcomeWeightTable({
 }) {
   if (!outcomes.length || !rows.length) return null
   return (
-    <div className="qns-weight-table-wrap">
-      <table className="qns-weight-table">
+    <div className="weights">
+      <table>
         <thead>
           <tr>
             <th>{rowLabel}</th>
@@ -83,7 +83,7 @@ function OutcomeWeightTable({
         <tbody>
           {rows.map((row) => (
             <tr key={row.id}>
-              <td className="option-label">{row.label || '—'}</td>
+              <td className="label">{row.label || '—'}</td>
               {outcomes.map((o) => (
                 <td key={o.id}>
                   <input
@@ -305,21 +305,21 @@ export default function QuestionnairesForm({
       <div className="article-editor">
         <div className="content">
           {isTest && (
-            <section className="qns-editor-block">
-              <div className="qns-editor-block-head">
+            <section className="block">
+              <div className="head">
                 <span className="label">outcomes (test results)</span>
                 <button type="button" className="text-xs opacity-40 hover:opacity-100" onClick={addOutcome}>
                   + add outcome
                 </button>
               </div>
               {outcomes.map((o, i) => (
-                <div key={o.id} className="qns-outcome-card">
-                  <div className="qns-outcome-body">
-                    <div className="qns-outcome-preview">
+                <div key={o.id} className="outcome">
+                  <div className="body">
+                    <div className="preview">
                       {o.image ? <img src={o.image} alt="" /> : <div className="placeholder">1:1</div>}
                     </div>
-                    <div className="qns-outcome-fields">
-                      <div className='title-delete'>
+                    <div className="fields">
+                      <div className="row">
                         <input
                           placeholder="result title"
                           value={o.title}
@@ -350,8 +350,8 @@ export default function QuestionnairesForm({
             </section>
           )}
 
-          <section className="qns-editor-block">
-            <div className="qns-editor-block-head">
+          <section className="block">
+            <div className="head">
               <span className="label">
                 {isTest ? 'questions (all types + outcome weights)' : 'questions (survey mode — no outcomes)'}
               </span>
@@ -361,12 +361,12 @@ export default function QuestionnairesForm({
             </div>
 
             {questions.map((q, qi) => (
-              <div key={q.id} className="qns-question-card">
-                <div className="card-head">
-                  <span className="card-title">
+              <div key={q.id} className="question">
+                <div className="head">
+                  <span className="title">
                     q{qi + 1} - format:
 
-                    <div className="qns-format-row">
+                    <div className="formats">
                       {formats.map((f) => (
                         <button
                           key={f}
@@ -389,20 +389,20 @@ export default function QuestionnairesForm({
                   </button>
                 </div>
                 <input
+                  className="prompt"
                   placeholder="question prompt"
                   value={q.prompt}
                   onChange={(e) => updateQuestion(qi, { prompt: e.target.value })}
                 />
 
                 {(q.format === 'radio' || q.format === 'checkbox') && (
-                  <div className="qns-options-block">
-                    <div className="qns-options-row">
+                  <div className="options">
+                    <div className="row">
                       <span className="subhead">options:</span>
                       {(q.options ?? []).map((opt, oi) => (
-                        <div key={opt.id} className="qns-option-chip">
+                        <div key={opt.id} className="item">
                           <input
                             type="text"
-                            className="qns-choice-input"
                             placeholder="option label"
                             value={opt.label}
                             onChange={(e) => updateOption(qi, oi, { label: e.target.value })}
@@ -433,8 +433,8 @@ export default function QuestionnairesForm({
                 )}
 
                 {q.format === 'slider' && (
-                  <div className="qns-slider-block">
-                    <div className="qns-slider-minmax-row">
+                  <div className="slider">
+                    <div className="bounds">
                       <label>
                         <span>min</span>
                         <input
@@ -451,14 +451,14 @@ export default function QuestionnairesForm({
                           onChange={(e) => updateQuestion(qi, { max: Number(e.target.value) })}
                         />
                       </label>
-                      <label className="title">
+                      <label className="text">
                         <span>min title</span>
                         <input
                           value={q.leftLabel ?? ''}
                           onChange={(e) => updateQuestion(qi, { leftLabel: e.target.value })}
                         />
                       </label>
-                      <label className="title">
+                      <label className="text">
                         <span>max title</span>
                         <input
                           value={q.rightLabel ?? ''}
@@ -466,9 +466,9 @@ export default function QuestionnairesForm({
                         />
                       </label>
                     </div>
-                    <div className="qns-steps-row">
+                    <div className="steps">
                       {(q.stepLabels ?? []).map((step, si) => (
-                        <div key={si} className="qns-step-row">
+                        <div key={si} className="item">
                           <input
                             type="number"
                             value={step.from}
@@ -494,7 +494,7 @@ export default function QuestionnairesForm({
                         rowLabel="step"
                         rows={(q.stepLabels ?? []).map((s, idx) => ({
                           id: String(idx),
-                          label: `${s.from}–${s.to}`,
+                          label: `${s.from}-${s.to}`,
                         }))}
                         outcomes={outcomes}
                         getWeights={(rowId) => q.stepLabels?.[Number(rowId)]?.weights}
@@ -514,7 +514,7 @@ export default function QuestionnairesForm({
                       onChange={(e) => updateQuestion(qi, { placeholder: e.target.value })}
                     />
                     {isTest && (
-                      <p className="qns-hint-line">
+                      <p className="hint">
                         freeform text input does not affect outcome weights
                       </p>
                     )}

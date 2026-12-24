@@ -1,14 +1,11 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Montserrat } from 'next/font/google'
 import RadarDiagram from '@/app/components/radar/RadarDiagram'
 import { QnsOutcome, QuestionnaireItem } from '../../../types'
 import QnsMetaSidebar from '../../qns-meta-sidebar'
 import CopyResultLink from './copy-link'
 
 export const dynamic = 'force-dynamic'
-
-const montserrat = Montserrat({ weight: '400', subsets: ['latin'] })
 
 type ResultPayload = {
   item: QuestionnaireItem
@@ -52,7 +49,7 @@ export default async function ResultsPage({
             <img src={outcome.image} alt="" className="results-badge" />
           )}
           {outcome?.description && (
-            <p className={`results-desc ${montserrat.className}`}>{outcome.description}</p>
+            <p className="results-desc">{outcome.description}</p>
           )}
           <div className="results-actions">
             <Link href={`/questionnaires/${id}`}>retake test</Link>
@@ -77,7 +74,6 @@ export default async function ResultsPage({
         </div>
         <QnsMetaSidebar
           item={item}
-          className={montserrat.className}
           completed={`${qCount} / ${qCount}`}
           hideEst
         />

@@ -1,15 +1,9 @@
 'use client'
 
-import { Montserrat } from 'next/font/google'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import QnsInput from '@/app/components/forms/Input'
 import { QuestionnaireItem, QuestionnaireKind } from './types'
-
-const montserrat = Montserrat({
-  weight: '400',
-  subsets: ['latin'],
-})
 
 const PAGE_SIZE = 9
 
@@ -192,10 +186,10 @@ export default function QuestionnairesList({ apiBaseUrl }: { apiBaseUrl: string 
                       )}
                     </div>
                     {item.summary && (
-                      <p className={`summary ${montserrat.className}`}>{item.summary}</p>
+                      <p className="summary">{item.summary}</p>
                     )}
                     {item.tags && item.tags.length > 0 && (
-                      <p className={`summary ${montserrat.className}`}>
+                      <p className="summary">
                         [{item.tags.join('] [')}]
                       </p>
                     )}

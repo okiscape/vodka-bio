@@ -2,15 +2,12 @@
 
 import { FormEvent, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Montserrat } from 'next/font/google'
 import QnsCheckbox from '@/app/components/forms/Checkbox'
 import QnsInput from '@/app/components/forms/Input'
 import QnsRadio from '@/app/components/forms/Radio'
 import QnsSlider from '@/app/components/forms/Slider'
 import { AnswersMap, QnsDefinition, QnsQuestion, QuestionnaireItem } from '../types'
 import QnsMetaSidebar from './qns-meta-sidebar'
-
-const montserrat = Montserrat({ weight: '400', subsets: ['latin'] })
 
 function defaultAnswer(q: QnsQuestion): AnswersMap[string] {
   if (q.format === 'checkbox') return []
@@ -91,7 +88,14 @@ export default function QnsTake({
               <h2>
                 {idx + 1}. {q.prompt}
               </h2>
-              <p className="qns-question-type">{q.format}</p>
+              <p className="qns-question-type"
+                title={
+                  q.format == "radio" ? "pick only one option" :
+                  q.format == "checkbox" ? "pick one or more options" :
+                  q.format == "slider" ? "move slider" :
+                  "enter the answer"
+                }
+              >{q.format}</p>
             </div>
             <div className="body">
             {q.format === 'radio' && q.options && (
@@ -131,7 +135,7 @@ export default function QnsTake({
           </section>
         ))}
         <div className="qns-finish">
-          <label className={`nickname-label ${montserrat.className}`}>
+          <label className="nickname-label">
             nickname (optional, 20 chars)
           </label>
           <QnsInput value={nickname} maxLength={20} onChange={setNickname} placeholder="anon" />
@@ -141,7 +145,7 @@ export default function QnsTake({
           {error && <p className="qns-form-error">{error}</p>}
         </div>
       </div>
-      <QnsMetaSidebar item={item} className={montserrat.className} />
+      <QnsMetaSidebar item={item} />
     </form>
   )
 }

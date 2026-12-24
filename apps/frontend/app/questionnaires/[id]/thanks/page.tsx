@@ -1,12 +1,9 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Montserrat } from 'next/font/google'
 import { QuestionnaireItem } from '../../types'
 import '../results.css'
 
 export const dynamic = 'force-dynamic'
-
-const montserrat = Montserrat({ weight: '400', subsets: ['latin'] })
 
 export default async function ThanksPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -20,7 +17,7 @@ export default async function ThanksPage({ params }: { params: Promise<{ id: str
       <Link href="/questionnaires" className="back">
         &lt;- back to surveys &amp; tests
       </Link>
-      <div className={`qns-thanks ${montserrat.className}`}>
+      <div className="qns-thanks">
         <h1>thanks!</h1>
         <p>your answers for &quot;{item.title}&quot; were saved.</p>
         <Link href={`/questionnaires/${id}`}>submit again</Link>
