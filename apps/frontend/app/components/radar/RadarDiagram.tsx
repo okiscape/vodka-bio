@@ -91,7 +91,7 @@ export default function RadarDiagram({ axes, axisLabels, series, size = 280 }: P
         ))}
       </svg>
       <div className="radar-legend">
-        {series.map((s, si) => (
+        {series.length > 1 && series.map((s, si) => (
           <span
             key={s.label}
             className={`radar-legend-item ${s.kind === 'you' || si === 0 ? 'you' : ''}`.trim()}

@@ -1,8 +1,8 @@
 .qns-checkbox {
-  display: flex;
+  display: flex; flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 0.5rem;
-  width: 100%;
 
   > .qns-checkbox-option {
     position: relative;
@@ -11,7 +11,6 @@
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    width: 100%;
     max-width: 22rem;
     padding: 0.5rem 0.75rem;
     cursor: pointer;

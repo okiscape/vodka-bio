@@ -14,7 +14,6 @@ type ResultPayload = {
   item: QuestionnaireItem
   outcome: QnsOutcome | null
   outcome_scores: Record<string, number>
-  community_averages: Record<string, number>
   submission: { nickname?: string | null }
 }
 
@@ -30,7 +29,7 @@ export default async function ResultsPage({
   )
   if (!res.ok) return redirect('/404')
   const data = (await res.json()) as ResultPayload
-  const { item, outcome, outcome_scores, community_averages } = data
+  const { item, outcome, outcome_scores } = data
   const def = item.definition
   const axes =
     def?.outcomes?.map((o) => o.id) ??
@@ -71,11 +70,6 @@ export default async function ResultsPage({
                     kind: 'you',
                     values: outcome_scores,
                   },
-                  {
-                    label: 'community average',
-                    kind: 'community',
-                    values: community_averages,
-                  },
                 ]}
               />
             </section>
@@ -85,6 +79,7 @@ export default async function ResultsPage({
           item={item}
           className={montserrat.className}
           completed={`${qCount} / ${qCount}`}
+          hideEst
         />
       </div>
     </div>

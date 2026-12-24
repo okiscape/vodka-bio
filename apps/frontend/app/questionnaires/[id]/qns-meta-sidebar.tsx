@@ -13,14 +13,16 @@ export default function QnsMetaSidebar({
   item,
   className,
   completed,
+  hideEst,
 }: {
   item: QuestionnaireItem
   className: string
   completed?: string
+  hideEst?: boolean
 }) {
   const kindLabel = item.kind === 'test' ? 'test' : 'survey'
   const qCount = item.question_count ?? item.definition?.questions.length ?? 0
-  const est = item.est_minutes
+  const est = hideEst ? null : item.est_minutes
 
   return (
     <aside className={`qns-sidebar meta ${className}`}>

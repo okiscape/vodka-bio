@@ -396,8 +396,8 @@ export default function QuestionnairesForm({
 
                 {(q.format === 'radio' || q.format === 'checkbox') && (
                   <div className="qns-options-block">
-                    <span className="subhead">options:</span>
                     <div className="qns-options-row">
+                      <span className="subhead">options:</span>
                       {(q.options ?? []).map((opt, oi) => (
                         <div key={opt.id} className="qns-option-chip">
                           <input
@@ -412,10 +412,10 @@ export default function QuestionnairesForm({
                           </button>
                         </div>
                       ))}
+                      <button type="button" className="text-xs opacity-40 hover:opacity-100" onClick={() => addOption(qi)}>
+                        + option
+                      </button>
                     </div>
-                    <button type="button" className="text-xs opacity-40 hover:opacity-100" onClick={() => addOption(qi)}>
-                      + option
-                    </button>
                     {isTest && (
                       <OutcomeWeightTable
                         rowLabel="option"
@@ -434,64 +434,67 @@ export default function QuestionnairesForm({
 
                 {q.format === 'slider' && (
                   <div className="qns-slider-block">
-                    <div className="qns-step-row">
-                      <span className="opacity-50 text-xs">min</span>
-                      <input
-                        type="number"
-                        value={q.min ?? 0}
-                        onChange={(e) => updateQuestion(qi, { min: Number(e.target.value) })}
-                      />
-                      <span className="opacity-50 text-xs">max</span>
-                      <input
-                        type="number"
-                        value={q.max ?? 5}
-                        onChange={(e) => updateQuestion(qi, { max: Number(e.target.value) })}
-                      />
+                    <div className="qns-slider-minmax-row">
+                      <label>
+                        <span>min</span>
+                        <input
+                          type="number"
+                          value={q.min ?? 0}
+                          onChange={(e) => updateQuestion(qi, { min: Number(e.target.value) })}
+                        />
+                      </label>
+                      <label>
+                        <span>max</span>
+                        <input
+                          type="number"
+                          value={q.max ?? 5}
+                          onChange={(e) => updateQuestion(qi, { max: Number(e.target.value) })}
+                        />
+                      </label>
+                      <label className="title">
+                        <span>min title</span>
+                        <input
+                          value={q.leftLabel ?? ''}
+                          onChange={(e) => updateQuestion(qi, { leftLabel: e.target.value })}
+                        />
+                      </label>
+                      <label className="title">
+                        <span>max title</span>
+                        <input
+                          value={q.rightLabel ?? ''}
+                          onChange={(e) => updateQuestion(qi, { rightLabel: e.target.value })}
+                        />
+                      </label>
                     </div>
-                    <input
-                      placeholder="left label"
-                      value={q.leftLabel ?? ''}
-                      onChange={(e) => updateQuestion(qi, { leftLabel: e.target.value })}
-                    />
-                    <input
-                      placeholder="right label"
-                      value={q.rightLabel ?? ''}
-                      onChange={(e) => updateQuestion(qi, { rightLabel: e.target.value })}
-                    />
-                    <span className="subhead">step labels:</span>
-                    {(q.stepLabels ?? []).map((step, si) => (
-                      <div key={si} className="qns-step-row">
-                        <input
-                          type="number"
-                          value={step.from}
-                          onChange={(e) => updateStep(qi, si, { from: Number(e.target.value) })}
-                        />
-                        <span>–</span>
-                        <input
-                          type="number"
-                          value={step.to}
-                          onChange={(e) => updateStep(qi, si, { to: Number(e.target.value) })}
-                        />
-                        <input
-                          className="label-input"
-                          placeholder="label"
-                          value={step.label}
-                          onChange={(e) => updateStep(qi, si, { label: e.target.value })}
-                        />
-                        <button type="button" onClick={() => removeStep(qi, si)}>
-                          ×
-                        </button>
-                      </div>
-                    ))}
-                    <button type="button" className="text-xs opacity-40 hover:opacity-100" onClick={() => addStepLabel(qi)}>
-                      + step range
-                    </button>
+                    <div className="qns-steps-row">
+                      {(q.stepLabels ?? []).map((step, si) => (
+                        <div key={si} className="qns-step-row">
+                          <input
+                            type="number"
+                            value={step.from}
+                            onChange={(e) => updateStep(qi, si, { from: Number(e.target.value) })}
+                          />
+                          <span>–</span>
+                          <input
+                            type="number"
+                            value={step.to}
+                            onChange={(e) => updateStep(qi, si, { to: Number(e.target.value) })}
+                          />
+                          <button type="button" onClick={() => removeStep(qi, si)}>
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                      <button type="button" className="text-xs opacity-40 hover:opacity-100" onClick={() => addStepLabel(qi)}>
+                        + step
+                      </button>
+                    </div>
                     {isTest && (
                       <OutcomeWeightTable
                         rowLabel="step"
                         rows={(q.stepLabels ?? []).map((s, idx) => ({
                           id: String(idx),
-                          label: `${s.from}–${s.to}${s.label ? ` · ${s.label}` : ''}`,
+                          label: `${s.from}–${s.to}`,
                         }))}
                         outcomes={outcomes}
                         getWeights={(rowId) => q.stepLabels?.[Number(rowId)]?.weights}
