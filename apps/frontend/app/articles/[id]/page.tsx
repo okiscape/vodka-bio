@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   if (item.private) {
     return {
-      title: `${pageTitle}: ` + (item.title || 'private article'),
+      title: `okiscape: ` + (item.title || 'private article'),
       openGraph: item.banner ? { images: [{ url: item.banner }] } : undefined,
     }
   }
