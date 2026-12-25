@@ -525,7 +525,13 @@
     opacity: 0.45;
   }
 
-  > .head > button {
+  > .head > .actions {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  > .head > .actions > button {
     font-family: "Montserrat Underline", "Montserrat", sans-serif;
     font-size: 0.7rem;
     background: none;
@@ -536,7 +542,7 @@
     opacity: 0.4;
   }
 
-  > .head > button:hover {
+  > .head > .actions > button:hover {
     opacity: 0.9;
   }
 

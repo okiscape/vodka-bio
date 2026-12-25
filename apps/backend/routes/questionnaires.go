@@ -97,12 +97,13 @@ type existingSubmission struct {
 }
 
 type statsSubmission struct {
-	ID        int             `json:"id" db:"id"`
-	Nickname  *string         `json:"nickname" db:"nickname"`
-	Answers   json.RawMessage `json:"answers" db:"answers"`
-	OutcomeID *string         `json:"outcome_id" db:"outcome_id"`
-	CreatedAt time.Time       `json:"created_at" db:"created_at"`
-	UpdatedAt time.Time       `json:"updated_at" db:"updated_at"`
+	ID         int             `json:"id" db:"id"`
+	Nickname   *string         `json:"nickname" db:"nickname"`
+	Answers    json.RawMessage `json:"answers" db:"answers"`
+	OutcomeID  *string         `json:"outcome_id" db:"outcome_id"`
+	ShareToken string          `json:"share_token" db:"share_token"`
+	CreatedAt  time.Time       `json:"created_at" db:"created_at"`
+	UpdatedAt  time.Time       `json:"updated_at" db:"updated_at"`
 }
 
 func parseDefinition(raw json.RawMessage) qDefinition {
@@ -785,7 +786,7 @@ func QuestionnairesStats(w http.ResponseWriter, r *http.Request) {
 	def := parseDefinition(item.Definition)
 
 	subRows, err := db.Query(r.Context(),
-		`SELECT id, nickname, answers, outcome_id, created_at, updated_at
+		`SELECT id, nickname, answers, outcome_id, share_token, created_at, updated_at
 		 FROM questionnaire_submissions
 		 WHERE questionnaire_id = $1
 		 ORDER BY created_at DESC`, id)

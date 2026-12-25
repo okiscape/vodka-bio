@@ -18,6 +18,7 @@ type StatsSubmission = {
   nickname?: string | null
   answers: AnswersMap
   outcome_id?: string | null
+  share_token?: string
   created_at: string
   updated_at: string
 }
@@ -105,6 +106,7 @@ export default function QuestionnairesStats({
   const [data, setData] = useState<StatsPayload | null>(null)
   const [err, setErr] = useState('')
   const [open, setOpen] = useState<Record<number, boolean>>({})
+  const [copied, setCopied] = useState<number | null>(null)
 
   useEffect(() => {
     fetch(`${apiBaseUrl}/questionnaires/${itemId}/stats`, { headers: headers() })
@@ -194,12 +196,31 @@ export default function QuestionnairesStats({
                                   : ''}
                               </span>
                             </p>
-                            <button
-                              type="button"
-                              onClick={() => setOpen((prev) => ({ ...prev, [s.id]: !prev[s.id] }))}
-                            >
-                              {expanded ? 'shrink' : 'unshrink'}
-                            </button>
+                            <div className="actions">
+                              {kind === 'test' && s.share_token && (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    const url = `${window.location.origin}/questionnaires/${itemId}/results/${s.share_token}`
+                                    try {
+                                      await navigator.clipboard.writeText(url)
+                                      setCopied(s.id)
+                                      setTimeout(() => setCopied(null), 2000)
+                                    } catch {
+                                      setCopied(null)
+                                    }
+                                  }}
+                                >
+                                  {copied === s.id ? 'copied' : 'copy link'}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setOpen((prev) => ({ ...prev, [s.id]: !prev[s.id] }))}
+                              >
+                                {expanded ? 'shrink' : 'unshrink'}
+                              </button>
+                            </div>
                           </div>
                           {expanded && (
                             <div className="answers">
