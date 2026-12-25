@@ -813,6 +813,91 @@ func QuestionnairesStats(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func QuestionnairesSubmissionDelete(w http.ResponseWriter, r *http.Request) {
+	if !requireDB(w, r) {
+		return
+	}
+	qid := r.PathValue("id")
+	sid := r.PathValue("sid")
+
+	qRows, err := db.Query(r.Context(),
+		`SELECT `+questionnaireSelect+` FROM questionnaires WHERE id = $1`, qid)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+	item, err := pgx.CollectOneRow(qRows, pgx.RowToStructByName[questionnaireRow])
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			httputil.Error(w, http.StatusNotFound, "Not found")
+			return
+		}
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+
+	subRows, err := db.Query(r.Context(),
+		`SELECT id, share_token, answers, outcome_id, outcome_scores
+		 FROM questionnaire_submissions
+		 WHERE questionnaire_id = $1 AND id = $2`, qid, sid)
+	if err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+	sub, err := pgx.CollectOneRow(subRows, pgx.RowToStructByName[existingSubmission])
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			httputil.Error(w, http.StatusNotFound, "Not found")
+			return
+		}
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+
+	var answers map[string]json.RawMessage
+	_ = json.Unmarshal(sub.Answers, &answers)
+	var scores map[string]float64
+	_ = json.Unmarshal(sub.OutcomeScores, &scores)
+	outcomeID := ""
+	if sub.OutcomeID != nil {
+		outcomeID = *sub.OutcomeID
+	}
+
+	stats := parseStats(item.StatsRaw)
+	def := parseDefinition(item.Definition)
+	statsApplySubmission(&stats, def, item.Kind, answers, outcomeID, scores, -1)
+	statsJSON, _ := json.Marshal(stats)
+
+	delRows, err := db.Query(r.Context(),
+		`DELETE FROM questionnaire_submissions WHERE id = $1 AND questionnaire_id = $2 RETURNING id`,
+		sid, qid)
+	if err != nil {
+		httputil.Internal(w, err)
+		return
+	}
+	defer delRows.Close()
+	var deleted int
+	if !delRows.Next() {
+		httputil.Error(w, http.StatusNotFound, "Not found")
+		return
+	}
+	if err := delRows.Scan(&deleted); err != nil {
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+
+	upStats, err := db.Query(r.Context(),
+		`UPDATE questionnaires SET stats = $1, updated_at = NOW() WHERE id = $2`, string(statsJSON), qid)
+	if err != nil {
+		log.Printf("questionnaires submission delete stats: %v", err)
+		httputil.Error(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+	upStats.Close()
+
+	httputil.OK(w, map[string]any{"ok": true, "message": "Completion " + strconv.Itoa(deleted) + " deleted"})
+}
+
 func QuestionnairesCreate(w http.ResponseWriter, r *http.Request) {
 	if !requireDB(w, r) {
 		return

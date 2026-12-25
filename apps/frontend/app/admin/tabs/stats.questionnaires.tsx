@@ -115,6 +115,22 @@ export default function QuestionnairesStats({
       .catch(() => setErr('failed to load stats'))
   }, [apiBaseUrl, itemId, headers])
 
+  async function removeCompletion(s: StatsSubmission) {
+    if (!confirm(`delete completion #${s.id}?`)) return
+    try {
+      const r = await fetch(`${apiBaseUrl}/questionnaires/${itemId}/submissions/${s.id}`, {
+        method: 'DELETE',
+        headers: headers(),
+      })
+      if (!r.ok) throw new Error('delete failed')
+      const next = await fetch(`${apiBaseUrl}/questionnaires/${itemId}/stats`, { headers: headers() })
+      if (!next.ok) throw new Error('failed to load stats')
+      setData(await next.json())
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'delete failed')
+    }
+  }
+
   const def = data?.item.definition as QnsDefinition | undefined
   const axes = def?.outcomes?.map((o) => o.id) ?? []
   const axisLabels = Object.fromEntries((def?.outcomes ?? []).map((o) => [o.id, o.title]))
@@ -219,6 +235,9 @@ export default function QuestionnairesStats({
                                 onClick={() => setOpen((prev) => ({ ...prev, [s.id]: !prev[s.id] }))}
                               >
                                 {expanded ? 'shrink' : 'unshrink'}
+                              </button>
+                              <button type="button" onClick={() => removeCompletion(s)}>
+                                delete
                               </button>
                             </div>
                           </div>
