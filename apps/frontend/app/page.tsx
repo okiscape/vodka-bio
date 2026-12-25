@@ -13,12 +13,35 @@ import Donates from "./components/donates";
 import Facts from "./components/facts";
 import Redirects from "./components/redirects";
 import Footer from "./components/footer";
+import { Metadata } from "next";
 
 const montserratUnderline = Montserrat_Underline({
   subsets: ['latin'],
 })
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({
+}): Promise<Metadata> {
+  const description = "digital warrior, fullstack developer for more than 6 years and awesome friend!"
+  const title = "okiscape"
+
+  return {
+    title: title,
+    description,
+    openGraph: {
+      title: title,
+      description,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: title,
+      description,
+      creator: 'okiscape',
+    },
+  }
+}
+
 
 async function App() {
 
