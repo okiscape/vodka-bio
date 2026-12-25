@@ -67,7 +67,6 @@
       width: 112px;
       height: 112px;
       flex-shrink: 0;
-      overflow: hidden;
 
       > img {
         width: 112px;

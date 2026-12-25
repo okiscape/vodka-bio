@@ -14,6 +14,10 @@ export default function Redirects() {
           <p>articles</p>
           <p>my own articles</p>
         </a>
+        <a className="hover-fill" href="/qns">
+          <p>questionnaires</p>
+          <p>my tests &amp; surveys</p>
+        </a>
       </div>
     </div>
   )
