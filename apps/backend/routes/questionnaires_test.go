@@ -113,6 +113,26 @@ func TestScoreTest(t *testing.T) {
 	if winner != "A" && winner != "B" {
 		t.Fatalf("tie winner %s", winner)
 	}
+
+	tie := qDefinition{
+		Outcomes: []qOutcome{{ID: "A", Title: "alpha"}, {ID: "B", Title: "beta"}},
+		Questions: []qQuestion{
+			{
+				ID:     "r1",
+				Format: "radio",
+				Options: []qOption{
+					{ID: "o1", Weights: map[string]int{"A": 3, "B": 3}},
+				},
+			},
+		},
+	}
+	_, scores = scoreTest(tie, ans(map[string]any{"r1": "o1"}))
+	if scores["A"] != 50 || scores["B"] != 50 {
+		t.Fatalf("equal weights scores %+v", scores)
+	}
+	if scores["A"]+scores["B"] != 100 {
+		t.Fatalf("two-outcome sum %v", scores["A"]+scores["B"])
+	}
 }
 
 func TestNormalizeNickname(t *testing.T) {

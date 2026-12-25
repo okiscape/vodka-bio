@@ -15,14 +15,29 @@ type Props = {
   size?: number
 }
 
+function clampPct(n: number) {
+  return Math.round(Math.min(100, Math.max(0, n)))
+}
+
+function sharePcts(values: Record<string, number> | undefined, a: string, b: string) {
+  const left = values?.[a] ?? 0
+  const right = values?.[b] ?? 0
+  const sum = left + right
+  if (sum <= 0) return { [a]: 0, [b]: 0 }
+  const lp = Math.round((left / sum) * 100)
+  return { [a]: lp, [b]: 100 - lp }
+}
+
 export default function RadarDiagram({ axes, axisLabels, series, size = 280 }: Props) {
   if (axes.length < 2) return null
   const n = axes.length
+  const dual = n === 2
   const cx = size / 2
   const cy = size / 2
   const r = size * 0.32
   const angleStep = (Math.PI * 2) / n
   const primary = series.find((s) => s.kind === 'you') ?? series[0]
+  const colors = ['#ffffff', '#ffffff']
 
   function point(i: number, scale: number) {
     const a = -Math.PI / 2 + i * angleStep
@@ -43,7 +58,59 @@ export default function RadarDiagram({ axes, axisLabels, series, size = 280 }: P
       .join(' ')
   }
 
-  const colors = ['#ffffff', '#ffffff']
+  function axisLabel(axis: string, pct: number) {
+    const label = axisLabels?.[axis] ?? axis
+    return (
+      <div key={axis} className="radar-axis-label">
+        <span className="title">{label}</span>
+        <span className="pct">{pct}%</span>
+      </div>
+    )
+  }
+
+  if (dual) {
+    const dualPct = sharePcts(primary?.values, axes[0], axes[1])
+    return (
+      <div className="radar-diagram dual">
+        <div className="radar-dual">
+          {axisLabel(axes[0], dualPct[axes[0]])}
+          <div className="radar-bar">
+            <div className="track" />
+            {[0, 25, 50, 75, 100].map((m) => (
+              <span key={m} className="tick" style={{ left: `${m}%` }}>
+                <span className="n">{m}</span>
+              </span>
+            ))}
+            {series.map((s, si) => {
+              const left = s.values[axes[0]] ?? 0
+              const right = s.values[axes[1]] ?? 0
+              const sum = left + right
+              const pos = sum <= 0 ? 50 : (right / sum) * 100
+              return (
+                <span
+                  key={s.label}
+                  className={`dot ${s.kind === 'you' || si === 0 ? 'you' : ''}`.trim()}
+                  style={{ left: `${pos}%` }}
+                />
+              )
+            })}
+          </div>
+          {axisLabel(axes[1], dualPct[axes[1]])}
+        </div>
+        <div className="radar-legend">
+          {series.length > 1 && series.map((s, si) => (
+            <span
+              key={s.label}
+              className={`radar-legend-item ${s.kind === 'you' || si === 0 ? 'you' : ''}`.trim()}
+            >
+              <span className="swatch" style={{ color: colors[si % colors.length] }} />
+              {s.label}
+            </span>
+          ))}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="radar-diagram">
@@ -87,17 +154,15 @@ export default function RadarDiagram({ axes, axisLabels, series, size = 280 }: P
           ))}
         </svg>
         {axes.map((axis, i) => {
-          const label = axisLabels?.[axis] ?? axis
           const lp = point(i, 1.38)
-          const pct = Math.round(Math.min(100, Math.max(0, primary?.values[axis] ?? 0)))
           return (
             <div
               key={axis}
               className="radar-axis-label"
               style={{ left: `${(lp.x / size) * 100}%`, top: `${(lp.y / size) * 100}%` }}
             >
-              <span className="title">{label}</span>
-              <span className="pct">{pct}%</span>
+              <span className="title">{axisLabels?.[axis] ?? axis}</span>
+              <span className="pct">{clampPct(primary?.values[axis] ?? 0)}%</span>
             </div>
           )
         })}

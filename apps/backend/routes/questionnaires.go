@@ -236,9 +236,17 @@ func scoreTest(def qDefinition, answers map[string]json.RawMessage) (winnerID st
 		}
 	}
 	maxTotal := 0
+	sum := 0
 	for _, v := range totals {
+		sum += v
 		if v > maxTotal {
 			maxTotal = v
+		}
+	}
+	ids := make([]string, 0, len(totals))
+	for _, o := range def.Outcomes {
+		if _, ok := totals[o.ID]; ok && o.ID != "" {
+			ids = append(ids, o.ID)
 		}
 	}
 	scores = make(map[string]float64, len(totals))
@@ -246,6 +254,10 @@ func scoreTest(def qDefinition, answers map[string]json.RawMessage) (winnerID st
 		for oid := range totals {
 			scores[oid] = 0
 		}
+	} else if len(ids) == 2 {
+		a, b := ids[0], ids[1]
+		scores[a] = math.Round(float64(totals[a])/float64(sum)*1000) / 10
+		scores[b] = math.Round((100-scores[a])*10) / 10
 	} else {
 		for oid, v := range totals {
 			scores[oid] = math.Round(float64(v)/float64(maxTotal)*1000) / 10

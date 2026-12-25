@@ -70,6 +70,8 @@
       > .results-radar-section {
         margin-top: 1.5rem;
         width: 100%;
+        display: flex; flex-direction: column;
+        align-items: center;
 
         > h2 {
           font-size: 1rem;
@@ -239,6 +241,17 @@
         margin: 0;
       }
     }
+  }
+}
+
+@media (min-width: 900px) {
+  .qns-take-layout > .qns-sidebar,
+  .qns-gate-layout > .qns-sidebar,
+  .qns-results-page > .qns-results-layout > .qns-sidebar {
+    position: sticky;
+    top: 5rem;
+    align-self: flex-start;
+    margin-bottom: 0;
   }
 }
 

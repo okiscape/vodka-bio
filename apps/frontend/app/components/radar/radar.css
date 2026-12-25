@@ -43,6 +43,90 @@
     }
   }
 
+  &.dual {
+    padding: 8px 12px;
+    width: 100%;
+    max-width: 560px;
+
+    > .radar-dual {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+
+      > .radar-axis-label {
+        display: flex; flex-direction: column;
+        position: static;
+        transform: none;
+        width: 100px; font-size: 0.8rem;
+        flex-shrink: 0;
+        pointer-events: auto;
+
+        > .title {
+          line-height: 1.2;
+        }
+
+        > .pct {
+          line-height: 1;
+          color: #ffffffbb;
+        }
+      }
+
+      > .radar-bar {
+        position: relative;
+        flex: 1;
+        height: 36px;
+        min-width: 80px;
+        margin: 0 8px 10px;
+
+        > .track {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 50%;
+          height: 2px;
+          background: rgba(255, 255, 255, 0.22);
+          transform: translateY(-50%);
+        }
+
+        > .tick {
+          position: absolute;
+          top: 50%;
+          width: 1px;
+          height: 8px;
+          background: rgba(255, 255, 255, 0.35);
+          transform: translate(-50%, -50%);
+
+          > .n {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.55rem;
+            opacity: 0.4;
+            white-space: nowrap;
+          }
+        }
+
+        > .dot {
+          position: absolute;
+          top: 50%;
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: #ffffff;
+          transform: translate(-50%, -50%);
+          opacity: 0.45;
+
+          &.you {
+            opacity: 1;
+          }
+        }
+      }
+    }
+  }
+
   > .radar-legend {
     display: flex;
     flex-wrap: wrap;

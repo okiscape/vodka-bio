@@ -41,7 +41,7 @@ export async function generateMetadata({
     }
   }
 
-  const title = `${submission.nickname || "anon"}'s' ${item.kind} result: ` + item.title
+  const title = `${submission.nickname || "anon"}'s ${item.kind} result: ` + item.title
   const description = item.summary || 'survey or test by okiscape'
   const imgUrl = item.banner
 
