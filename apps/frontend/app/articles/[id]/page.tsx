@@ -35,16 +35,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const imgUrl = item.banner
 
   return {
-    title: `okiscape: ` + title,
+    title: title,
 		description,
     openGraph: {
-      title: "okiscape: " + title,
+      title: title,
       description,
       images: imgUrl ? [{ url: imgUrl }] : [],
     },
     twitter: {
       card: 'summary_large_image',
-      title: "okiscape: " + title,
+      title: title,
 			description,
       creator: "okiscape",
       images: imgUrl ? [imgUrl] : [],

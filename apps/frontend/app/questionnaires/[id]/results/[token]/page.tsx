@@ -19,13 +19,20 @@ type ResultPayload = {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>
+    params: Promise<{
+      id: string, token: string
+    }>
 }): Promise<Metadata> {
-  const { id } = await params
-  const res = await fetch(`${process.env.API_BASEURL}/questionnaires/${id}`)
+  const { id, token } = await params
+  const res = await fetch(
+    `${process.env.API_BASEURL}/questionnaires/${id}/results/${token}`,
+    { next: {revalidate: 3600*12} },
+  )
+  if (!res.ok) return redirect('/404')
+
+  const data = (await res.json()) as ResultPayload
+  const { item, submission } = data
   if (!res.ok) return {}
-  const data = (await res.json()) as { item: QuestionnaireItem }
-  const item = data.item
 
   if (item.private) {
     return {
@@ -34,21 +41,21 @@ export async function generateMetadata({
     }
   }
 
-  const title = item.title
+  const title = `${submission.nickname || "anon"}'s' ${item.kind} result: ` + item.title
   const description = item.summary || 'survey or test by okiscape'
   const imgUrl = item.banner
 
   return {
-    title: `okiscape: ` + title,
+    title,
     description,
     openGraph: {
-      title: 'questionnaire result: ' + title,
+      title,
       description,
       images: imgUrl ? [{ url: imgUrl }] : [],
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'questionnaire result: ' + title,
+      title,
       description,
       creator: 'okiscape',
       images: imgUrl ? [imgUrl] : [],
