@@ -4,6 +4,7 @@ import RadarDiagram from '@/app/components/radar/RadarDiagram'
 import { QnsOutcome, QuestionnaireItem } from '../../../types'
 import QnsMetaSidebar from '../../qns-meta-sidebar'
 import CopyResultLink from './copy-link'
+import { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +13,47 @@ type ResultPayload = {
   outcome: QnsOutcome | null
   outcome_scores: Record<string, number>
   submission: { nickname?: string | null }
+}
+
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
+  const { id } = await params
+  const res = await fetch(`${process.env.API_BASEURL}/questionnaires/${id}`)
+  if (!res.ok) return {}
+  const data = (await res.json()) as { item: QuestionnaireItem }
+  const item = data.item
+
+  if (item.private) {
+    return {
+      title: `okiscape: ` + (item.title || 'private questionnaire'),
+      openGraph: item.banner ? { images: [{ url: item.banner }] } : undefined,
+    }
+  }
+
+  const title = item.title
+  const description = item.summary || 'survey or test by okiscape'
+  const imgUrl = item.banner
+
+  return {
+    title: `okiscape: ` + title,
+    description,
+    openGraph: {
+      title: 'questionnaire result: ' + title,
+      description,
+      images: imgUrl ? [{ url: imgUrl }] : [],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'questionnaire result: ' + title,
+      description,
+      creator: 'okiscape',
+      images: imgUrl ? [imgUrl] : [],
+    },
+  }
 }
 
 export default async function ResultsPage({

@@ -19,11 +19,10 @@ export async function generateMetadata({
   if (!res.ok) return {}
   const data = (await res.json()) as { item: QuestionnaireItem }
   const item = data.item
-  const pageTitle = process.env.NODE_ENV == 'development' ? '[dev] okiscape' : 'okiscape'
 
   if (item.private) {
     return {
-      title: `${pageTitle}: ` + (item.title || 'private questionnaire'),
+      title: `okiscape: ` + (item.title || 'private questionnaire'),
       openGraph: item.banner ? { images: [{ url: item.banner }] } : undefined,
     }
   }
@@ -33,7 +32,7 @@ export async function generateMetadata({
   const imgUrl = item.banner
 
   return {
-    title: `${pageTitle}: ` + title,
+    title: `okiscape: ` + title,
     description,
     openGraph: {
       title: 'okiscape: ' + title,

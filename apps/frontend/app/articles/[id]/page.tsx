@@ -22,7 +22,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!res.ok) return {}
   const data = await res.json() as { item: ArticleItem }
   const item = data.item
-  const pageTitle = process.env.NODE_ENV == "development" ? "[dev] okiscape" : "okiscape"
 
   if (item.private) {
     return {
@@ -36,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const imgUrl = item.banner
 
   return {
-    title: `${pageTitle}: ` + title,
+    title: `okiscape: ` + title,
 		description,
     openGraph: {
       title: "okiscape: " + title,

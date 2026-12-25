@@ -1,4 +1,26 @@
+import { Metadata } from "next"
+
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({
+}): Promise<Metadata> {
+  const description = "okiscape's shitpost gallery"
+
+  return {
+    title: 'okiscape: gallery',
+    description,
+    openGraph: {
+      title: 'okiscape: gallery',
+      description,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'okiscape: gallery',
+      description,
+      creator: 'okiscape',
+    },
+  }
+}
 
 export default async function App() {
  const apiBase = process.env.API_BASEURL ?? ""
